@@ -1,0 +1,157 @@
+---
+description: Reeload client architecture: layers, URLs, data loading, quality rules
+alwaysApply: true
+---
+
+# App architecture
+
+You are working in a Next.js 16 App Router client, built as a **fully static site** (`output: "export"`). React 19, TypeScript (strict), pnpm, Tailwind 4, HeroUI as the primary UI, TanStack Query + Axios, Zod 4, Biome (not ESLint or Prettier). Path alias `@/*` → `src/*`. Node `>=22`.
+
+This is not Next 14/15. Read `node_modules/next/dist/docs/` before using a Next API. Do not assume old patterns.
+
+The UI talks to a REST backend (`reeload-server`) over **httpOnly cookies** (`access_token`, `refresh_token`, set by the API). All server data lives in TanStack Query. There is no global client store.
+
+## Layers: do not flatten
+
+| Concern | Location | Owns |
+|---|---|---|
+| Route | `src/app/**/page.tsx` | Import one screen and render it. No Axios, no TanStack, no business logic |
+| Layout / gates | `src/app/**/layout.tsx` | Renders a shell from `components/layout` (access gate + frame) |
+| Screen UI | `src/components/{domain}/{feature}/index.tsx` | HeroUI wiring. Calls hooks. Maps API fields to controls |
+| Server state | `src/hooks/{domain}/{feature}/use-*.ts` | `useQuery` / `useMutation` only. Calls `lib/api` |
+| HTTP | `src/lib/api/` | Axios, typed functions + DTOs, `endpoints.ts`, `queryKeys.ts`, `helpers.ts` |
+| Pure helpers | `src/lib/{domain}/` | Labels, mappers, sort, URL builders. No React, no Axios |
+| Validation | `src/lib/validations/` | Zod schemas. Forms call `safeParse` |
+| Errors | `src/lib/errors/` + `src/hooks/errors/` | One error-message helper. Screens toast it |
+| URL state | `src/lib/url-state/` | Read and check `?date=`, `?month=`, `?s=`, `?q=` values |
+
+A request flows in one direction:
+`page.tsx` → screen `index.tsx` → `use-*.ts` hook → `lib/api/{domain}.ts` function → `helpers.get/post/patch/put/del` → `endpoints.ts`
+
+Never skip a layer. Never put HTTP in a helper module. Never put JSX in a hook.
+
+## Domains
+
+`auth` (sign-in, account, session gate) · `admin` (dashboard, users, settings) · `jobs` (list, new, detail, calendar) · `ops` (assign, review, team) · `money` (payments, receipt) · `sales` (contacts, price changes) · `reelmaker` (home, shoot, hours, account) · `public` (client download page) · `shared` (components and hooks used by several domains).
+
+## Folder shape
+
+```
+src/
+  app/
+    login/page.tsx
+    (console)/layout.tsx         # <ConsoleShell>: session gate + sidebar
+      dashboard/page.tsx
+      jobs/page.tsx              # list
+      jobs/new/page.tsx          # create
+      jobs/view/page.tsx         # detail via ?id=
+      payments/receipt/page.tsx  # detail via ?id=
+    m/layout.tsx                 # <ReelmakerShell>: session gate + phone column
+    d/page.tsx                   # public download page, token after the # (/d/#<token>)
+  components/
+    {domain}/{feature}/index.tsx          # the screen
+    {domain}/{feature}/{section}/index.tsx # sibling sections
+    shared/{component-name}/index.tsx     # one folder per shared component
+    ui/                                   # small design-system pieces (Panel, Kpi, Chip...)
+    layout/                               # AppShell, Sidebar, TopHeader, ConsoleShell, ReelmakerShell
+    auth/                                 # session gate, providers, login, account
+  hooks/{domain}/{feature}/use-*.ts
+  lib/
+    api/        client.ts (Axios instance only), helpers.ts, endpoints.ts, queryKeys.ts, invalidate.ts, {domain}.ts
+    {domain}/   pure display / sort / URL helpers
+    errors/ validations/ url-state/
+```
+
+Naming:
+- Folders are kebab-case.
+- A feature's main file is `index.tsx` and exports the screen component only. No `export *` barrels.
+- Hooks are `use-*.ts`, one hook per query or mutation.
+- Shared UI is one folder per component under `src/components/shared/`. No loose files at the shared root.
+- Suffixes: `*Screen` full route view, `*Shell` nav chrome, `*Modal` / `*Panel` / `*Section` pieces inside a screen.
+
+## How URLs are rendered
+
+The URL is the folder path under `src/app`, with these rules:
+- A `(group)` folder is a route group. It does not appear in the URL. Use it for layouts, not for features.
+- A list is the feature folder: `/jobs`. Create is a static child: `/jobs/new`.
+- Detail is a static child plus a query param: `/jobs/view?id=`, `/payments/receipt?id=`, `/m/shoot?id=`. Build these with `lib/links.ts` (`jobHref`, `shootHref`, `receiptHref`).
+- Do not add `app/.../[id]/page.tsx`. A static export cannot build pages for ids it does not know. Do not put the entity id in the path.
+- List filters, dates and months live in the query string and are checked by `lib/url-state`. The API receives them; the screen does not filter or slice the list itself.
+- Auth is client-side: `SessionGate` loads `/auth/me` and sends people to the area that is theirs. Do not add `middleware.ts` or `proxy.ts`.
+- Data loading is client-side through TanStack Query. Do not fetch in Server Components and do not add `"use server"` or Server Actions.
+- Screens that read `useSearchParams` render inside a `Suspense` (the shells already provide one).
+
+Thin page:
+```tsx
+import { JobsScreen } from "@/components/jobs/list";
+export default function Page() {
+  return <JobsScreen />;
+}
+```
+A detail screen reads `useSearchParams()` and passes the id into its hooks. The page does not fetch.
+
+## Project setup
+
+- Package manager: pnpm. Scripts: `dev`, `build` (writes `out/`), `lint` (`biome check`), `format` (`biome format --write`), `typecheck`, `test` (`vitest run`).
+- Biome is the only formatter and linter. 2-space indent. Recommended rules plus the Next and React domains. Imports are organised on save.
+- `NEXT_PUBLIC_API_URL` is the only setting. It is public (built into the JavaScript): an address, never a secret.
+- Axios (`lib/api/client.ts`) sends the cookies (`withCredentials`), refreshes once on a 401 (queued, one refresh at a time, tabs take turns), repeats the request once, and throws a typed `ClientApiError`. Do not reimplement that.
+- The API answers `{ data: T }` in snake_case. Domain functions call `get / post / patch / put / del` from `helpers.ts`, which unwrap `.data`. Never read `res.data.data` in a screen or hook, and never call the Axios instance outside `client.ts` and `helpers.ts`.
+- React Query default is `retry: false`. Do not turn retry on without a strong reason.
+- Never put a token in JavaScript, `localStorage` or a readable cookie. The browser never sees the tokens.
+- Forms: HeroUI `Form` + local state + Zod `safeParse` (the message goes to `issueMessage`). Do not add react-hook-form.
+- UI kit: HeroUI. Do not add shadcn or Radix primitives. Reuse `DataTable`, `Panel`, `FormDialog`, `ActionButton` and the sidebar shell instead of a one-off.
+- Loading: page and list data use a layout-shaped HeroUI Skeleton (`Loaded`, `PageSkeleton`, `PanelSkeleton`). A mutation shows a spinner on that button only.
+- Theme tokens come from `globals.css`. Do not change `--accent` unless asked.
+- Commits: Conventional Commits with a required scope, for example `feat(jobs): ...`.
+- Do not add JSDoc, narrative block comments, or markdown docs unless asked.
+
+## Adding a backend call
+
+Do all four. Do not stop after one.
+
+1. Add the path to `src/lib/api/endpoints.ts`. Paths are functions when they take an id: `byId: (id: string) => \`/things/${id}\``.
+2. Add a key factory entry in `src/lib/api/queryKeys.ts`: `all → lists() → list(filters) → details() → detail(id)`. Keys are `as const` tuples spread from the parent.
+3. Add a typed function in `src/lib/api/{domain}.ts` that calls a helper with that endpoint. DTOs live next to the function (shared record types stay in `lib/types.ts`).
+4. Add `src/hooks/{domain}/{feature}/use-*.ts` that calls that function.
+
+Mutations invalidate through the factory, with `invalidate(queryClient, queryKeys.things.lists(), queryKeys.things.detail(id))`, never a raw string array.
+
+Toasts use HeroUI `toast` / `toast.danger`. User-facing copy for a failure comes from `formatErrorMessage`. Do not map error strings inside a screen.
+
+## Code quality
+
+Apply on every change.
+
+- Single responsibility: the page renders, the hook fetches or mutates, the screen lays out, the API module speaks HTTP, the domain helper formats labels.
+- Extend by composition and props. Do not fork a second screen for a small variant.
+- Props and types stay small. No catch-all bags. No `any`. Reuse DTOs and `z.infer`.
+- Depend on helpers, domain API modules, and hooks. Do not reinvent Axios, cookies, or auth.
+- DRY after the second call site. Until then, do not add a provider, store, or wrapper.
+- The API is the source of truth for lists, totals, pagination, and KPIs. Pass filters to the hook. Render data from the response. Do not filter, slice, or reduce a full list inside a screen (small "top 6" previews on the dashboard are the exception).
+- A status label or other pure display rule goes in `src/lib/{domain}/`, with a unit test beside it when the rule is non-trivial. Side effects stay at the API and hook edges.
+- Match the neighbouring feature's files before inventing a new style.
+- Surface errors. Never swallow them.
+
+## Hard don'ts
+
+- No Zustand, Redux, or any `src/store` for server data.
+- No Server Actions, no RSC data fetching, no `middleware.ts` / `proxy.ts`.
+- No new `[id]` dynamic routes. Detail is `detail/page.tsx?id=`.
+- No hardcoded API paths and no raw Axios outside `client.ts` / `helpers.ts`.
+- No react-hook-form, no new shadcn, no ESLint, no Prettier.
+- No business math, client-side pagination, or eligibility checks inside a screen.
+- Do not change `queryKeys` shapes or endpoint strings during a move or rename.
+- Do not rename an existing URL when moving a component.
+
+## Feature checklist
+
+When you add a screen, ship all of these that the feature needs:
+
+1. `src/app/.../page.tsx`: one import, one render.
+2. `src/components/{domain}/{feature}/index.tsx`: screen only.
+3. `src/hooks/{domain}/{feature}/use-*.ts`: one hook per operation.
+4. Endpoint + query key + typed API function.
+5. Filters and the detail id in the query string, not in a new dynamic segment.
+6. Skeleton for the loading state, toast plus `formatErrorMessage` for failures.
+7. Pure label or mapping logic in `src/lib/{domain}/` if the screen would otherwise compute it.
