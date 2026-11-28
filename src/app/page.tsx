@@ -1,11 +1,5 @@
-import { redirect } from "next/navigation";
-import { homeFor } from "@/lib/nav";
-import { requireProfile } from "@/lib/session";
+import { HomeRedirect } from "@/components/auth/home-redirect";
 
-export default async function Home() {
-  const { me } = await requireProfile();
-  redirect(homeFor(me.role));
+export default function Page() {
+  return <HomeRedirect />;
 }
-
-// Every screen reads the signed-in session or a per-request token, so it renders on each request.
-export const instant = false;

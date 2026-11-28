@@ -1,6 +1,18 @@
-import { canOpen, homeFor, mayOpenPath, menuFor, NAV, ROLE_NAV } from "./nav";
+import { canOpen, groupedMenuFor, homeFor, mayOpenPath, menuFor, NAV, NAV_GROUPS, ROLE_NAV } from "./nav";
 
 describe("navigation by role", () => {
+  it("puts every page in exactly one sidebar section", () => {
+    const grouped = NAV_GROUPS.flatMap((g) => g.items);
+    expect([...grouped].sort()).toEqual(Object.keys(NAV).sort());
+  });
+  it("groups each role's sidebar without adding or losing pages, and drops empty sections", () => {
+    for (const role of ["admin", "sales", "ops", "accounts"] as const) {
+      const groups = groupedMenuFor(role);
+      expect(groups.flatMap((g) => g.items).sort()).toEqual([...menuFor(role)].sort());
+      expect(groups.every((g) => g.items.length > 0)).toBe(true);
+    }
+    expect(groupedMenuFor("accounts").map((g) => g.label)).toEqual(["Money"]);
+  });
   it("sends each role to its first page", () => {
     expect(homeFor("admin")).toBe("/dashboard");
     expect(homeFor("sales")).toBe("/jobs");
@@ -25,7 +37,7 @@ describe("navigation by role", () => {
 describe("menuFor", () => {
   it("lists the role's pages in menu order, home page first", () => {
     expect(menuFor("ops")[0]).toBe("assign");
-    expect(menuFor("ops").map((k) => NAV[k].label)).toEqual(["Unassigned", "Calendar", "Review files", "Reelmakers and leave", "Jobs"]);
+    expect(menuFor("ops").map((k) => NAV[k].label)).toEqual(["Unassigned", "Calendar", "Review files", "Reelmakers and leave", "Clients"]);
     expect(new Set(menuFor("admin")).size).toBe(menuFor("admin").length);
   });
 });

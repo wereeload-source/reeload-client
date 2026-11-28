@@ -1,9 +1,6 @@
-import { redirect } from "next/navigation";
-import { requirePage } from "@/lib/session";
-import { NewJobForm } from "./form";
+import { NewJobForm } from "@/components/jobs/new";
 
-export default async function NewJob() {
-  const { me } = await requirePage("jobs");
-  if (me.role !== "sales" && me.role !== "admin") redirect("/jobs");
+// Only Admin and Sales get here: the console's SessionGate sends other roles home (lib/nav.ts mayOpenPath).
+export default function Page() {
   return <NewJobForm />;
 }

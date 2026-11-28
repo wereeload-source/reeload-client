@@ -1,0 +1,14 @@
+# Security headers for the static site (Netlify / Cloudflare Pages format).
+# Other hosts (nginx, S3 + CloudFront, Vercel): set the same headers in their own config.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Client download links: never leak the page address.
+/d/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

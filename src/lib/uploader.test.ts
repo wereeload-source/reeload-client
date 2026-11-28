@@ -18,7 +18,17 @@ describe("uploader", () => {
     const c = new AbortController();
     c.abort();
     let n = 0;
-    await expect(withRetry(async () => { n++; throw new Error("x"); }, c.signal, 5, 1)).rejects.toThrow("x");
+    await expect(
+      withRetry(
+        async () => {
+          n++;
+          throw new Error("x");
+        },
+        c.signal,
+        5,
+        1,
+      ),
+    ).rejects.toThrow("x");
     expect(n).toBe(1);
   });
 });
