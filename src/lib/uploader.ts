@@ -1,5 +1,5 @@
 "use client";
-import { apiClient } from "@/lib/api-client";
+import { completeUpload, createUpload, signUploadPart } from "@/lib/api/uploads";
 
 // Resumable multipart upload straight to R2. The API keeps the multipart UploadId; picking the same
 // file again asks R2 which parts already arrived and continues from there.
@@ -15,8 +15,6 @@ export interface Progress {
   state: "uploading" | "paused" | "done" | "error";
   error?: string;
 }
-type Part = { PartNumber: number; ETag: string; Size: number };
-
 export const partSize = (size: number) => Math.max(MIN_PART, Math.ceil(size / MAX_PARTS / MB) * MB);
 
 function putPart(url: string, blob: Blob, onBytes: (n: number) => void, signal: AbortSignal): Promise<string> {
@@ -56,7 +54,7 @@ export async function uploadFile(opts: {
   signal: AbortSignal;
 }) {
   const { jobId, kind, file, onProgress, signal } = opts;
-  const started = await apiClient.post<{ upload_id: string; parts: Part[] }>("/uploads", {
+  const started = await createUpload({
     job_id: jobId,
     kind,
     file_name: file.name,
@@ -74,16 +72,17 @@ export async function uploadFile(opts: {
     if (etags.has(n)) continue;
     const blob = file.slice((n - 1) * size, Math.min(n * size, file.size));
     const etag = await withRetry(async () => {
-      const { url } = await apiClient.post<{ url: string }>(`/uploads/${started.upload_id}/sign-part`, { part_number: n });
+      const { url } = await signUploadPart(started.upload_id, n);
       return putPart(url, blob, (b) => onProgress({ sent: confirmed + b, total: file.size, state: "uploading" }), signal);
     }, signal);
     etags.set(n, etag);
     confirmed += blob.size;
   }
 
-  await apiClient.post(`/uploads/${started.upload_id}/complete`, {
-    parts: [...etags].map(([PartNumber, ETag]) => ({ PartNumber, ETag })),
-  });
+  await completeUpload(
+    started.upload_id,
+    [...etags].map(([PartNumber, ETag]) => ({ PartNumber, ETag })),
+  );
   onProgress({ sent: file.size, total: file.size, state: "done" });
 }
 

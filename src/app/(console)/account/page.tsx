@@ -1,13 +1,5 @@
-import { Account } from "@/components/account";
-import { PageBar } from "@/components/page-bar";
-import { requireProfile } from "@/lib/session";
+import { AccountScreen } from "@/components/auth/account";
 
-export default async function AccountPage() {
-  const { me } = await requireProfile();
-  return (
-    <>
-      <PageBar title="My account" />
-      <Account me={me} />
-    </>
-  );
+export default function Page() {
+  return <AccountScreen />;
 }

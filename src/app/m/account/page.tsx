@@ -1,15 +1,5 @@
-import { Account } from "@/components/account";
-import { requireProfile } from "@/lib/session";
-import { MHeader, MMain } from "../header";
+import { ReelmakerAccountScreen } from "@/components/reelmaker/account";
 
-export default async function MyAccount() {
-  const { me } = await requireProfile();
-  return (
-    <>
-      <MHeader title="My account" subtitle={me.full_name} back="/m" />
-      <MMain>
-        <Account me={me} />
-      </MMain>
-    </>
-  );
+export default function Page() {
+  return <ReelmakerAccountScreen />;
 }

@@ -106,9 +106,24 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
 
 /* Mockup cards: white, 1px #E3E5EA edge, 14px corners, no shadow. */
-.card { box-shadow: none; border: 1px solid var(--line); border-radius: 14px; }
+.card {
+  box-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
 /* Table headers: small uppercase grey, as in the mockup. */
-.table__column { text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; color: var(--mute); font-weight: 600; }
+.table__column {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 600;
+}

@@ -26,7 +26,9 @@ export function buildJob(f: FormData) {
       consent: f.get("consent") === "on",
     },
     agreed_amount: n("amount"),
-    advance: advance ? { amount: advance, method: METHODS.includes(method) ? method : "upi", reference: s("reference") || null } : undefined,
+    advance: advance
+      ? { amount: advance, method: METHODS.includes(method) ? method : "upi", reference: s("reference") || null }
+      : undefined,
     confirm: f.get("intent") === "confirm",
   };
 }

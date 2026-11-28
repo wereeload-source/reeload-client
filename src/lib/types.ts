@@ -5,8 +5,18 @@
 export type Role = "admin" | "sales" | "ops" | "reelmaker" | "accounts";
 
 export type JobStatus =
-  | "lead" | "draft" | "confirmed" | "assigned" | "accepted" | "reached"
-  | "uploaded" | "released" | "paid" | "delivered" | "closed" | "cancelled";
+  | "lead"
+  | "draft"
+  | "confirmed"
+  | "assigned"
+  | "accepted"
+  | "reached"
+  | "uploaded"
+  | "released"
+  | "paid"
+  | "delivered"
+  | "closed"
+  | "cancelled";
 
 export type PaymentMethod = "upi" | "bank_transfer" | "cash";
 export type ContactOutcome = "spoken" | "follow_up" | "approved" | "rejected";
@@ -69,7 +79,16 @@ export interface QueueJob extends Job {
 export interface AssignQueue {
   unassigned: QueueJob[];
   flagged: number;
-  awaiting_reply: { id: string; code: string; city: string; starts_at: string | null; client_name: string; assignment_id: string; reelmaker: string; assigned_at: string }[];
+  awaiting_reply: {
+    id: string;
+    code: string;
+    city: string;
+    starts_at: string | null;
+    client_name: string;
+    assignment_id: string;
+    reelmaker: string;
+    assigned_at: string;
+  }[];
 }
 
 export interface Candidate {
@@ -204,7 +223,14 @@ export interface Receipt {
   client_name: string;
   job_code: string;
   city: string;
-  payment: { amount: Money; method: PaymentMethod; reference: string | null; is_advance: boolean; received_at: string; received_by: string | null };
+  payment: {
+    amount: Money;
+    method: PaymentMethod;
+    reference: string | null;
+    is_advance: boolean;
+    received_at: string;
+    received_by: string | null;
+  };
   job_totals: { agreed_amount: Money; approved_changes: Money; received: Money; balance: Money };
 }
 
@@ -330,17 +356,34 @@ export interface Notifications {
 }
 
 export const PIPELINE: JobStatus[] = [
-  "lead", "draft", "confirmed", "assigned", "accepted", "reached", "uploaded", "released", "paid", "delivered", "closed",
+  "lead",
+  "draft",
+  "confirmed",
+  "assigned",
+  "accepted",
+  "reached",
+  "uploaded",
+  "released",
+  "paid",
+  "delivered",
+  "closed",
 ];
 
 export const ROLE_LABEL: Record<Role, string> = {
-  admin: "Admin", sales: "Sales", ops: "Operations", reelmaker: "Reelmaker", accounts: "Accounts",
+  admin: "Admin",
+  sales: "Sales",
+  ops: "Operations",
+  reelmaker: "Reelmaker",
+  accounts: "Accounts",
 };
 
 export const METHOD_LABEL: Record<PaymentMethod, string> = { upi: "UPI", bank_transfer: "Bank transfer", cash: "Cash" };
 
 export const OUTCOME_LABEL: Record<ContactOutcome, string> = {
-  spoken: "Spoken", follow_up: "Follow up", approved: "Approved", rejected: "Rejected",
+  spoken: "Spoken",
+  follow_up: "Follow up",
+  approved: "Approved",
+  rejected: "Rejected",
 };
 
 /** The reelmaker currently on a job (asked or accepted). */

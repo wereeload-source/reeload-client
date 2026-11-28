@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { Providers } from "@/components/providers";
+import { Providers } from "@/components/auth/providers";
 import "./globals.css";
 
 // The mockup's three typefaces: Inter for text, Space Grotesk for headings, JetBrains Mono for times, codes and money.
