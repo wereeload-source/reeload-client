@@ -53,7 +53,7 @@ export function NoticeBell({ dark }: { dark?: boolean }) {
           </Badge>
         )}
       </Badge.Anchor>
-      <Popover.Content placement="bottom end" className="w-[340px] max-w-[calc(100vw-24px)]">
+      <Popover.Content placement="bottom end" className="w-[360px] max-w-[calc(100vw-24px)]">
         <Popover.Dialog className="flex flex-col p-0">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <Popover.Heading className="text-sm font-semibold">Notices</Popover.Heading>
@@ -72,7 +72,7 @@ export function NoticeBell({ dark }: { dark?: boolean }) {
           ) : items.length === 0 ? (
             <p className="m-0 py-4 text-center text-[13px] text-mute">No notices yet.</p>
           ) : (
-            <ul className="m-0 flex max-h-80 list-none flex-col overflow-y-auto p-0">
+            <ul className="m-0 flex max-h-[min(28rem,70vh)] list-none flex-col overflow-y-auto p-0">
               {items.map((n) => {
                 const { icon, color } = TONE[noticeTone(n.title)];
                 const topic = noticeTopic(n.title);

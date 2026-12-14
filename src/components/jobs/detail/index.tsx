@@ -73,7 +73,8 @@ export function JobDetailScreen() {
         const checkinCard = staff && checkin.data !== undefined && before && (
           <CheckinCard job={j} checkin={checkin.data} photos={complete.filter((u) => u.kind === "proof").length} />
         );
-        const shootStarted = ["reached", "uploaded", "released"].includes(j.status) || (j.status === "accepted" && !!checkin.data);
+        const shootStarted =
+          ["reached", "uploaded", "released"].includes(j.status) || (j.status === "accepted" && !!checkin.data?.verified_at);
         const shown = staff ? extra : extra.filter((e) => !e.with_sales);
         const extraCard = (shown.length > 0 || (staff && shootStarted && extra.length === 0)) && (
           <ExtraTimeCard rows={shown} addTo={staff && shootStarted ? j.id : undefined} />
