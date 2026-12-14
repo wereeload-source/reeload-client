@@ -75,6 +75,17 @@ export interface Deadlines {
   edited_deletes_at: string;
 }
 
+/** Why a confirmed job has nobody: the latest booking that was declined, dropped or released. */
+export interface LastRelease {
+  reelmaker_id?: string;
+  reelmaker: string;
+  status: string;
+  reason: string | null;
+  at: string | null;
+  moved_from?: string | null;
+  moved_to?: string | null;
+}
+
 export interface Job {
   id: string;
   code: string;
@@ -96,6 +107,7 @@ export interface Job {
   deadlines?: Deadlines | null;
   /** Only on a single job; no amounts. */
   extra_time?: JobExtraTime[];
+  last_release?: LastRelease | null;
   confirmed_at: string | null;
   created_at: string;
   client_name: string;
@@ -112,7 +124,6 @@ export interface Paged<T> {
 export interface QueueJob extends Job {
   flagged: boolean;
   hours_to_start: number | null;
-  last_release: { reelmaker: string; status: string; reason: string | null; at: string } | null;
 }
 
 export interface AssignQueue {
@@ -144,6 +155,7 @@ export interface Candidate {
   month_minutes?: number;
   busy_from?: string | null;
   busy_to?: string | null;
+  left_this_job?: "declined" | "dropped" | null;
 }
 
 export interface Reelmaker {
@@ -237,6 +249,7 @@ export interface ReviewRow {
   raw_files: number;
   edited_files: number;
   reelmaker: string | null;
+  reelmaker_id?: string | null;
   raw_overdue: boolean;
   edited_overdue: boolean;
   area: string | null;
@@ -271,7 +284,7 @@ export interface ActivityItem {
   title: string;
   at: string;
   by: string | null;
-  kind: "assignment" | "job";
+  kind: "assignment" | "declined" | "reschedule" | "arrival" | "code" | "upload" | "link" | "money" | "extra" | "job";
 }
 
 export interface JobActivity {
@@ -507,6 +520,8 @@ export interface ShareLink {
   id: string;
   state: "active" | "expired" | "revoked";
   created_by_name: string | null;
+  revoked_at?: string | null;
+  revoked_by_name?: string | null;
   include_raw: boolean;
   expires_at: string;
   created_at: string;

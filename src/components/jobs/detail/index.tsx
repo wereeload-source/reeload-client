@@ -18,16 +18,17 @@ import { fullDate, inr, num, stamp, timeRange } from "@/lib/format";
 import { journey } from "@/lib/jobs/journey";
 import { ActivityCard } from "./activity-card";
 import { AssignmentCard } from "./assignment-card";
+import { JobBanners } from "./banners";
 import { CheckinCard } from "./checkin-card";
 import { ClientCard } from "./client-card";
 import { ConfirmCard } from "./confirm-card";
 import { DeadlinesCard } from "./deadlines-card";
+import { DownloadLinkCard } from "./download-link-card";
 import { ExtraTimeCard } from "./extra-time-card";
 import { ExtraTimeDecision } from "./extra-time-decision";
 import { FilesCard } from "./files-card";
 import { MoneyCard } from "./money-card";
 import { RecordAdvance } from "./record-advance";
-import { ShareLinksPanel } from "./share-links-panel";
 import { JobToolbar } from "./toolbar";
 
 /** One job: /jobs/view?id=<job id>. Money, files and links load separately and only for the roles that may see them. */
@@ -45,7 +46,8 @@ export function JobDetailScreen() {
   const links = useShareLinks(jobId, staff);
   const checkin = useJobCheckin(jobId, staff);
   const settings = useSettings(staff);
-  const allowRaw = settings.data?.find((x) => x.key === "share_include_raw")?.value === true;
+  const setting = (key: string) => settings.data?.find((x) => x.key === key)?.value;
+  const allowRaw = setting("share_include_raw") === true;
   useCrumb(job.data?.code);
 
   return (
@@ -62,7 +64,21 @@ export function JobDetailScreen() {
         const pending = asked.reduce((sum, c) => sum + num(c.delta), 0);
         const draft = j.status === "draft" || j.status === "lead";
         const advanced = num(summary?.advance) > 0;
-        const assignment = <AssignmentCard job={j} canAssign={staff} />;
+        const waiting = j.status === "accepted" && !!checkin.data && !checkin.data.verified_at;
+        const onSite = staff && (waiting || j.status === "reached");
+        const assignment = (
+          <AssignmentCard job={j} canAssign={staff} onSite={onSite ? { phone: checkin.data?.reelmaker_phone } : undefined} />
+        );
+        const before = ["assigned", "accepted", "reached", "uploaded"].includes(j.status);
+        const checkinCard = staff && checkin.data !== undefined && before && (
+          <CheckinCard job={j} checkin={checkin.data} photos={complete.filter((u) => u.kind === "proof").length} />
+        );
+        const shootStarted = ["reached", "uploaded", "released"].includes(j.status) || (j.status === "accepted" && !!checkin.data);
+        const shown = staff ? extra : extra.filter((e) => !e.with_sales);
+        const extraCard = (shown.length > 0 || (staff && shootStarted && extra.length === 0)) && (
+          <ExtraTimeCard rows={shown} addTo={staff && shootStarted ? j.id : undefined} />
+        );
+        const delivering = ["released", "paid", "delivered", "closed"].includes(j.status);
         return (
           <>
             <PageBar
@@ -90,7 +106,6 @@ export function JobDetailScreen() {
               <JobToolbar
                 job={j}
                 role={me.role}
-                allowRaw={allowRaw}
                 price={summary ? { current, received: num(summary.received), pending: asked.length > 0 } : undefined}
               />
             </PageBar>
@@ -101,6 +116,17 @@ export function JobDetailScreen() {
                 Record an advance to confirm this job. There are no exceptions.
               </Callout>
             )}
+            <JobBanners
+              job={j}
+              staff={staff}
+              checkin={checkin.data}
+              hasLink={!!links.data?.length}
+              advance={
+                sales && draft && advanced
+                  ? { amount: summary?.advance ?? 0, method: money.data?.payments.find((p) => p.is_advance)?.method }
+                  : undefined
+              }
+            />
             {asked.length > 0 && (
               <Callout>
                 <strong className="block">Price change pending admin approval</strong>
@@ -123,23 +149,34 @@ export function JobDetailScreen() {
                 ))}
                 {staff && uploads.data && hasFiles && <FilesCard uploads={files} deadlines={j.deadlines} />}
                 <ClientCard job={j} />
-                {links.data && links.data.length > 0 && <ShareLinksPanel links={links.data} />}
                 {!staff && assignment}
                 <ActivityCard items={activity.data?.items ?? []} />
               </Column>
               <Column size="side" as="aside" label="Booking">
-                {staff && assignment}
-                {staff && checkin.data !== undefined && (
-                  <CheckinCard job={j} checkin={checkin.data} photos={complete.filter((u) => u.kind === "proof").length} />
-                )}
+                {waiting && checkinCard}
+                {staff && !delivering && assignment}
+                {!waiting && checkinCard}
                 {money.data && (
                   <MoneyCard money={money.data} pending={pending}>
                     {draft && <RecordAdvance job={j} />}
                   </MoneyCard>
                 )}
                 {sales && money.data && <ConfirmCard job={j} advanced={advanced} />}
-                {extra.length > undecided.length && <ExtraTimeCard rows={sales ? extra.filter((e) => !e.with_sales) : extra} />}
-                {staff && j.deadlines && j.starts_at && <DeadlinesCard job={j} deadlines={j.deadlines} uploads={files} />}
+                {extraCard}
+                {staff && delivering && links.data && (
+                  <DownloadLinkCard
+                    job={j}
+                    links={links.data}
+                    uploads={files}
+                    days={Number(setting("share_link_days")) || undefined}
+                    allowRaw={allowRaw}
+                    admin={me.role === "admin"}
+                  />
+                )}
+                {staff && delivering && assignment}
+                {staff && ["reached", "uploaded"].includes(j.status) && j.deadlines && j.starts_at && (
+                  <DeadlinesCard job={j} deadlines={j.deadlines} uploads={files} />
+                )}
               </Column>
             </Columns>
           </>

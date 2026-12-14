@@ -4,7 +4,8 @@ import { Clapperboard } from "lucide-react";
 import { useState } from "react";
 import { AssignDialog } from "@/components/ops/assign/assign-dialog";
 import { Panel, Person } from "@/components/ui";
-import { duration, shortDate } from "@/lib/format";
+import { duration, phone, shortDate } from "@/lib/format";
+import { nobodyNote } from "@/lib/jobs/release";
 import { jobStatusText } from "@/lib/jobs/status";
 import { type Job, liveAssignment } from "@/lib/types";
 
@@ -16,20 +17,33 @@ const nobody = (status: string) =>
       : "Nobody is booked yet.";
 
 /** Who has the shoot. Operations and Admin can assign, or hand it to someone else until work starts. */
-export function AssignmentCard({ job, canAssign }: { job: Job; canAssign: boolean }) {
+export function AssignmentCard({
+  job,
+  canAssign,
+  onSite,
+}: {
+  job: Job;
+  canAssign: boolean;
+  /** The reelmaker has tapped Reached: their number is shown so Operations can ring. */
+  onSite?: { phone?: string | null };
+}) {
   const [open, setOpen] = useState(false);
   const live = liveAssignment(job);
-  const may = canAssign && ["confirmed", "assigned", "accepted"].includes(job.status);
+  const may = canAssign && ["confirmed", "assigned", "accepted"].includes(job.status) && !onSite;
   const extra = (job.extra_time ?? []).reduce((sum, e) => sum + e.minutes, 0);
   const aside = !live
     ? canAssign
-      ? undefined
+      ? job.status === "confirmed"
+        ? "Needed"
+        : undefined
       : "Read-only"
-    : live.status === "pending"
-      ? "Awaiting accept"
-      : ["assigned", "accepted"].includes(job.status)
-        ? `Accepted ${shortDate(live.responded_at)}`
-        : jobStatusText(job.status);
+    : onSite
+      ? "On site"
+      : live.status === "pending"
+        ? "Awaiting accept"
+        : ["assigned", "accepted"].includes(job.status)
+          ? `Accepted ${shortDate(live.responded_at)}`
+          : jobStatusText(job.status);
   const booked = job.duration_minutes ?? 0;
   const spent = ["uploaded", "released", "paid", "delivered", "closed"].includes(job.status);
 
@@ -40,13 +54,13 @@ export function AssignmentCard({ job, canAssign }: { job: Job; canAssign: boolea
           name={live.full_name}
           sub={[
             live.kind === "full_time" ? "Full-time" : live.kind === "freelance" ? "Freelance" : null,
-            spent ? `${duration(booked + extra)} spent` : `${duration(booked)} booked`,
+            onSite?.phone ? phone(onSite.phone) : spent ? `${duration(booked + extra)} spent` : `${duration(booked)} booked`,
           ]
             .filter(Boolean)
             .join(" · ")}
         />
       ) : (
-        <p className="m-0 text-[13px] text-mute">{canAssign ? "Nobody is booked yet." : nobody(job.status)}</p>
+        <p className="m-0 text-[13px] text-mute">{canAssign ? nobodyNote(job.last_release) : nobody(job.status)}</p>
       )}
       {may && (
         <>

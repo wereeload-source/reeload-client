@@ -1,8 +1,9 @@
 "use client";
-import { Plus } from "lucide-react";
+import { CalendarCheck, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMe } from "@/components/auth/session-gate";
 import { useCrumb } from "@/components/layout/breadcrumbs";
+import { EmptyState } from "@/components/shared/empty-state";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { LinkButton } from "@/components/shared/link-button";
 import { Loaded } from "@/components/shared/loaded";
@@ -68,15 +69,17 @@ export function JobsScreen() {
   const views = sales ? SALES_VIEWS : JOB_VIEWS;
   const current = sales ? salesTab : opsTab;
   useCrumb(current === "all" ? null : views.find((v) => v.id === current)?.label);
+  const none = counts?.all === 0;
+  const create = money && (
+    <LinkButton href="/jobs/new">
+      <Plus aria-hidden className="size-4" /> Create job
+    </LinkButton>
+  );
 
   return (
     <>
-      <PageBar title="Jobs" subtitle={counts ? subtitle(counts, sales) : "Every job and where it stands"}>
-        {money && (
-          <LinkButton href="/jobs/new">
-            <Plus aria-hidden className="size-4" /> Create job
-          </LinkButton>
-        )}
+      <PageBar title="Jobs" subtitle={none ? "No jobs yet" : counts ? subtitle(counts, sales) : "Every job and where it stands"}>
+        {create}
       </PageBar>
       <QuickViews label="Job views" current={current} views={views.map((v) => ({ ...v, count: counts?.[v.id] }))} />
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -108,14 +111,20 @@ export function JobsScreen() {
           <FilterSelect label="Sort" param="sort" value={sort} options={[...SORTS]} />
         </div>
       </div>
-      <Loaded query={jobs}>
-        {({ items, total }) => (
-          <div className="flex flex-col gap-3">
-            <JobsTable jobs={items} role={me.role} />
-            <Pager page={page} size={size} total={total} noun="jobs" />
-          </div>
-        )}
-      </Loaded>
+      {none ? (
+        <EmptyState icon={CalendarCheck} title="No jobs yet" action={create}>
+          {money ? "Jobs you create from approved conversations appear here." : "Jobs appear here as soon as Sales creates them."}
+        </EmptyState>
+      ) : (
+        <Loaded query={jobs}>
+          {({ items, total }) => (
+            <div className="flex flex-col gap-3">
+              <JobsTable jobs={items} role={me.role} />
+              <Pager page={page} size={size} total={total} noun="jobs" />
+            </div>
+          )}
+        </Loaded>
+      )}
     </>
   );
 }

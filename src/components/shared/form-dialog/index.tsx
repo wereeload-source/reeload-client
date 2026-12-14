@@ -22,6 +22,8 @@ type ModalProps = {
   also?: { label: string; intent: string };
   /** The `intent` the main button sends. */
   intent?: string;
+  /** Red for a step that takes something back. */
+  submitVariant?: "primary" | "danger";
 };
 
 /**
@@ -42,6 +44,7 @@ export function FormModal({
   width = "sm:max-w-[460px]",
   also,
   intent,
+  submitVariant = "primary",
 }: ModalProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -97,7 +100,14 @@ export function FormModal({
                   {also.label}
                 </Button>
               )}
-              <Button type="submit" name={intent ? "intent" : undefined} value={intent} isPending={pending} isDisabled={submitDisabled}>
+              <Button
+                type="submit"
+                name={intent ? "intent" : undefined}
+                value={intent}
+                variant={submitVariant}
+                isPending={pending}
+                isDisabled={submitDisabled}
+              >
                 {pending ? "Saving…" : submitLabel}
               </Button>
             </Modal.Footer>

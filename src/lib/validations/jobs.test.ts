@@ -37,10 +37,9 @@ describe("other job forms", () => {
     expect(rescheduleSchema.safeParse({ ...slot, end: "08:00" }).success).toBe(false);
   });
   it("checks extra minutes", () => {
-    expect(extraTimeSchema.safeParse({ minutes: "30", note: "" }).success).toBe(true);
-    expect(extraTimeSchema.safeParse({ minutes: "0", note: "" }).success).toBe(false);
-    expect(extraTimeSchema.safeParse({ minutes: "1.5", note: "" }).success).toBe(false);
-    expect(extraTimeSchema.safeParse({ minutes: "2000", note: "" }).success).toBe(false);
+    expect(extraTimeSchema.parse({ hours: "1", minutes: "30", note: "Ran late" })).toEqual({ minutes: 90, note: "Ran late" });
+    expect(extraTimeSchema.safeParse({ hours: "0", minutes: "0", note: "Ran late" }).success).toBe(false);
+    expect(extraTimeSchema.safeParse({ hours: "1", minutes: "0", note: "" }).success).toBe(false);
   });
   it("wants a real note or reason", () => {
     expect(sendBackSchema.safeParse({ note: "no" }).success).toBe(false);

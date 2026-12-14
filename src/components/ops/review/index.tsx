@@ -8,6 +8,7 @@ import { QuickViews } from "@/components/shared/quick-views";
 import { usePendingCheckins } from "@/hooks/ops/review/use-pending-checkins";
 import { usePendingExtraTime } from "@/hooks/ops/review/use-pending-extra-time";
 import { useReview } from "@/hooks/ops/review/use-review";
+import { dueRule } from "@/lib/ops/overdue";
 import { choiceParam } from "@/lib/url-state";
 import { CheckinsPanel } from "./checkins-panel";
 import { ExtraTimePanel } from "./extra-time-panel";
@@ -36,17 +37,19 @@ export function ReviewScreen() {
   return (
     <>
       <PageBar
-        title="Files and review"
+        title={view === "overdue" ? "Overdue uploads" : "Files and review"}
         subtitle={
-          counts
-            ? `${counts.ready} ${counts.ready === 1 ? "job has" : "jobs have"} files waiting for your review`
-            : "Uploads waiting for a check"
+          view === "overdue"
+            ? dueRule(review.data?.items[0])
+            : counts
+              ? `${counts.ready} ${counts.ready === 1 ? "job has" : "jobs have"} files waiting for your review`
+              : "Uploads waiting for a check"
         }
       />
       <QuickViews label="File views" current={view} views={VIEWS.map((v) => ({ ...v, count: counts?.[v.id] }))} />
       <Loaded query={review}>{({ items }) => <ReviewTable rows={items} view={view} />}</Loaded>
-      {checkins.data && checkins.data.length > 0 && <CheckinsPanel checkins={checkins.data} />}
-      {me.role === "admin" && extra.data && extra.data.length > 0 && <ExtraTimePanel rows={extra.data} canDecide />}
+      {view === "ready" && checkins.data && checkins.data.length > 0 && <CheckinsPanel checkins={checkins.data} />}
+      {view === "ready" && me.role === "admin" && extra.data && extra.data.length > 0 && <ExtraTimePanel rows={extra.data} canDecide />}
     </>
   );
 }

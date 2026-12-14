@@ -8,6 +8,11 @@ export type CheckinInfo = {
   method: string | null;
   release_in_seconds?: number;
   requested_at: string;
+  otp_sends?: number;
+  max_sends?: number;
+  otp_expires_at?: string | null;
+  reelmaker?: string;
+  reelmaker_phone?: string | null;
 } | null;
 
 export interface CreateJobInput {

@@ -1,8 +1,10 @@
 "use client";
-import { Plus, Trash2 } from "lucide-react";
-import { ActionButton } from "@/components/shared/action-button";
-import { SelectInput, TextInput } from "@/components/shared/fields";
-import { FormDialog } from "@/components/shared/form-dialog";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { SelectInput, TextAreaInput, TextInput } from "@/components/shared/fields";
+import { FormDialog, FormModal } from "@/components/shared/form-dialog";
+import { RowMenu } from "@/components/shared/row-menu";
+import { Callout } from "@/components/ui";
 import { useAddLeave } from "@/hooks/ops/assign/use-add-leave";
 import { useRemoveLeave } from "@/hooks/ops/assign/use-remove-leave";
 import { leaveWindow } from "@/lib/ops/leave";
@@ -15,8 +17,10 @@ export function AddLeave({ reelmakers, reelmakerId }: { reelmakers: Reelmaker[];
       trigger="Add leave"
       icon={Plus}
       title="Add leave"
-      description="Refused if the reelmaker already has a shoot in that time."
+      description="The reelmaker will not be offered for jobs on these dates."
+      submitLabel="Save leave"
       success="Leave added"
+      width="sm:max-w-[520px]"
       onSubmit={(f) => {
         const v = (k: string) => String(f.get(k) ?? "");
         const window = leaveWindow(v("from"), v("to"));
@@ -32,19 +36,37 @@ export function AddLeave({ reelmakers, reelmakerId }: { reelmakers: Reelmaker[];
         options={reelmakers.filter((r) => r.active).map((r) => ({ id: r.id, label: r.full_name }))}
       />
       <div className="grid grid-cols-2 gap-3">
-        <TextInput name="from" label="First day" type="date" isRequired />
-        <TextInput name="to" label="Last day" type="date" />
+        <TextInput name="from" label="From" type="date" isRequired />
+        <TextInput name="to" label="To" type="date" isRequired />
       </div>
-      <TextInput name="note" label="Reason" maxLength={200} />
+      <TextAreaInput name="note" label="Reason" maxLength={200} />
+      <Callout tone="warn">Jobs already assigned on these dates are not moved. Reassign them from the job page.</Callout>
     </FormDialog>
   );
 }
 
-export function RemoveLeave({ id }: { id: string }) {
+/** The "…" on a leave row. */
+export function LeaveMenu({ id, name }: { id: string; name: string }) {
   const remove = useRemoveLeave();
+  const [asking, setAsking] = useState(false);
   return (
-    <ActionButton icon={Trash2} variant="ghost" confirm="Remove this leave?" success="Leave removed" run={() => remove.mutateAsync(id)}>
-      Remove
-    </ActionButton>
+    <>
+      <RowMenu
+        label={`Actions for ${name}'s leave`}
+        actions={[{ id: "remove", label: "Remove leave", danger: true, onAction: () => setAsking(true) }]}
+      />
+      <FormModal
+        open={asking}
+        onOpenChange={setAsking}
+        title="Remove this leave?"
+        description={`${name} can be offered jobs on these dates again.`}
+        submitLabel="Remove leave"
+        submitVariant="danger"
+        success="Leave removed"
+        onSubmit={() => remove.mutateAsync(id)}
+      >
+        {null}
+      </FormModal>
+    </>
   );
 }

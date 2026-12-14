@@ -57,7 +57,7 @@ describe("QueueTable", () => {
     const list = await within(dialog).findByRole("radiogroup", { name: "Free reelmakers" });
     expect(get).toHaveBeenCalledWith("/jobs/j1/candidates");
     expect(within(list).queryByRole("radio", { name: /Meera/ })).not.toBeInTheDocument();
-    expect(within(dialog).getByText(/Not listed: Meera \(on leave\)/)).toBeInTheDocument();
+    expect(within(dialog).getByText("Not listed: 1 reelmaker who is booked or on leave.")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Assign and block time" })).toBeDisabled();
 
     await userEvent.click(within(list).getByRole("radio", { name: /Ravi/ }));
@@ -72,6 +72,17 @@ describe("QueueTable", () => {
     await userEvent.click(await within(dialog).findByRole("radio", { name: /Ravi/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Assign and block time" }));
     expect(await within(dialog).findByText("Ravi already has a shoot at that time")).toBeInTheDocument();
+  });
+
+  it("fetches who is free again after a refusal and drops the pick", async () => {
+    vi.mocked(get).mockResolvedValue([candidate("r1", "Ravi", "free")]);
+    vi.mocked(post).mockRejectedValue(new Error("Ravi was just booked"));
+    const dialog = await openPicker();
+    await userEvent.click(await within(dialog).findByRole("radio", { name: /Ravi/ }));
+    vi.mocked(get).mockClear();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Assign and block time" }));
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/jobs/j1/candidates"));
+    expect(within(dialog).getByRole("button", { name: "Assign and block time" })).toBeDisabled();
   });
 
   it("says so when there is nothing to assign", () => {

@@ -21,6 +21,7 @@ export const signUploadPart = (uploadId: string, partNumber: number) =>
   post<{ url: string }>(endpoints.uploads.signPart(uploadId), { part_number: partNumber });
 export const completeUpload = (uploadId: string, parts: { PartNumber: number; ETag: string }[]) =>
   post(endpoints.uploads.complete(uploadId), { parts });
+export const abortUpload = (uploadId: string) => post(endpoints.uploads.abort(uploadId));
 export const createProofPhoto = (input: { job_id: string; which: "selfie" | "location"; size_bytes: number }) =>
   post<{ upload_id: string; url: string }>(endpoints.uploads.proof, input);
 export const getDownloadUrl = (uploadId: string) => get<{ url: string }>(endpoints.uploads.download(uploadId));

@@ -30,13 +30,14 @@ export const rescheduleSchema = z
   })
   .refine((v) => v.end > v.start, { path: ["end"], message: "End time must be after the start time" });
 
-export const extraTimeSchema = z.object({
-  minutes: z
-    .string()
-    .transform(Number)
-    .pipe(z.number().int("Enter whole minutes").min(1, "Enter at least 1 minute").max(1440, "That is more than a day")),
-  note: z.string().trim().max(300),
-});
+export const extraTimeSchema = z
+  .object({
+    hours: z.coerce.number().int().min(0).max(23),
+    minutes: z.coerce.number().int().min(0).max(59),
+    note: z.string().trim().min(3, "Say why the shoot ran long").max(300),
+  })
+  .refine((v) => v.hours * 60 + v.minutes > 0, { path: ["minutes"], message: "Choose how much extra time" })
+  .transform((v) => ({ minutes: v.hours * 60 + v.minutes, note: v.note }));
 
 export const chargeSchema = z.object({ amount });
 

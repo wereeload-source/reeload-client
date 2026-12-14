@@ -19,6 +19,8 @@ export const partSize = (size: number) => Math.max(MIN_PART, Math.ceil(size / MA
 
 function putPart(url: string, blob: Blob, onBytes: (n: number) => void, signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
+    // Paused or cancelled while the part was being signed: do not start sending it.
+    if (signal.aborted) return reject(new DOMException("Aborted", "AbortError"));
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
     xhr.upload.onprogress = (e) => onBytes(e.loaded);
@@ -52,6 +54,8 @@ export async function uploadFile(opts: {
   onBehalfOf?: string;
   onProgress: (p: Progress) => void;
   signal: AbortSignal;
+  /** The upload's id, once the API has one: needed to cancel it. */
+  onStart?: (uploadId: string) => void;
 }) {
   const { jobId, kind, file, onProgress, signal } = opts;
   const started = await createUpload({
@@ -62,6 +66,7 @@ export async function uploadFile(opts: {
     content_type: file.type || "application/octet-stream",
     on_behalf_of: opts.onBehalfOf ?? null,
   });
+  opts.onStart?.(started.upload_id);
   const size = partSize(file.size);
   const count = Math.max(1, Math.ceil(file.size / size));
   const etags = new Map(started.parts.map((p) => [p.PartNumber, p.ETag]));
