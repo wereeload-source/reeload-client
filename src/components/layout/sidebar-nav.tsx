@@ -32,15 +32,16 @@ function NavItem({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`relative flex min-h-11 items-center gap-3 rounded-lg text-sm font-medium no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus ${
-        collapsed ? "justify-center px-0" : "px-3"
-      } ${active ? "bg-side2 text-white" : "text-sidemute hover:bg-side3 hover:text-white"}`}
+      className={`relative flex h-10 items-center gap-2.5 rounded-md text-sm font-medium no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus ${
+        collapsed ? "justify-center px-0" : "px-2.5"
+      } ${active ? "bg-brand-700 text-white" : "text-brand-200 hover:bg-white/10 hover:text-white"}`}
     >
-      {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-rec" />}
       <Icon aria-hidden className="size-[18px] flex-none" strokeWidth={1.8} />
       <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{label}</span>
-      {!!badge && !collapsed && <span className="font-mono text-xs text-[#f4b79f]">{badge}</span>}
-      {!!badge && collapsed && <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-rec" />}
+      {!!badge && !collapsed && (
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-white">{badge}</span>
+      )}
+      {!!badge && collapsed && <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-bad" />}
     </Link>
   );
 
@@ -55,7 +56,7 @@ function NavItem({
   );
 }
 
-/** The grouped menu links, shared by the desktop sidebar and the phone drawer. */
+/** The menu links, shared by the desktop sidebar and the phone drawer. */
 export function SidebarNav({
   groups,
   collapsed = false,
@@ -69,13 +70,13 @@ export function SidebarNav({
 }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="flex flex-col gap-5">
+    <nav aria-label="Main" className="flex flex-col gap-3">
       {groups.map((g, i) => (
-        <div key={g.label} className="flex flex-col gap-0.5">
+        <div key={g.label} className="flex flex-col gap-1">
           {collapsed ? (
-            i > 0 && <hr aria-hidden className="mx-3 mb-2 border-side2" />
+            i > 0 && <hr aria-hidden className="mx-3 mb-1 border-white/15" />
           ) : (
-            <h2 className="m-0 px-3 pb-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-sidemute2">{g.label}</h2>
+            <h2 className="m-0 px-2.5 pb-1 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-brand-300">{g.label}</h2>
           )}
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0" aria-label={collapsed ? g.label : undefined}>
             {g.items.map((k) => (

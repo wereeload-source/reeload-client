@@ -62,3 +62,68 @@ export const fullDay = (d: Date = new Date()) =>
 
 /** "Sat, 28 November · 10:30" for a start time. */
 export const dayTime = (iso: string | null | undefined) => (iso ? `${longDay(iso)} · ${time(iso)}` : "No date yet");
+
+/* The design's date and time styles, all in Indian time. */
+const part = (iso: string, options: Intl.DateTimeFormatOptions, locale = "en-GB") =>
+  new Date(iso).toLocaleString(locale, { timeZone: TZ, ...options });
+
+/** "Tue, 15 Dec 2026" */
+export const fullDate = (iso: string | null | undefined) =>
+  iso ? part(iso, { weekday: "short", day: "2-digit", month: "short", year: "numeric" }) : "—";
+
+/** "15 Dec 2026" */
+export const dateOnly = (iso: string | null | undefined) => (iso ? part(iso, { day: "2-digit", month: "short", year: "numeric" }) : "—");
+
+/** "15 Dec" */
+export const shortDate = (iso: string | null | undefined) => (iso ? part(iso, { day: "2-digit", month: "short" }) : "—");
+
+/** "4:00 PM" */
+export const clock = (iso: string | null | undefined) =>
+  iso ? part(iso, { hour: "numeric", minute: "2-digit", hour12: true }, "en-US").replace(/\s/g, " ") : "—";
+
+/** "15 Dec, 3:00 PM" */
+export const dateClock = (iso: string | null | undefined) => (iso ? `${shortDate(iso)}, ${clock(iso)}` : "—");
+
+/** "11 Dec 2026, 6:12 PM" */
+export const stamp = (iso: string | null | undefined) => (iso ? `${dateOnly(iso)}, ${clock(iso)}` : "—");
+
+export const endOf = (iso: string, minutes: number) => new Date(new Date(iso).getTime() + minutes * 60_000).toISOString();
+
+/** "4:00 – 6:00 PM", or "10:00 AM – 12:00 PM" when the shoot crosses noon. */
+export const timeRange = (iso: string | null | undefined, minutes: number | null | undefined) => {
+  if (!iso) return "—";
+  if (!minutes) return clock(iso);
+  const from = clock(iso);
+  const to = clock(endOf(iso, minutes));
+  return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -3)} – ${to}` : `${from} – ${to}`;
+};
+
+/** "38 h 30 min", "2 h", "45 min" */
+export const duration = (minutes: number | null | undefined) => {
+  const m = Math.round(minutes ?? 0);
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (!h) return `${rest} min`;
+  return rest ? `${h} h ${rest} min` : `${h} h`;
+};
+
+/** "+91 90140 66218" for an Indian number; anything else is shown as stored. */
+export const phone = (raw: string | null | undefined) => {
+  if (!raw) return "—";
+  const d = raw.replace(/\D/g, "");
+  const ten = d.length === 12 && d.startsWith("91") ? d.slice(2) : d.length === 10 ? d : null;
+  return ten ? `+91 ${ten.slice(0, 5)} ${ten.slice(5)}` : raw;
+};
+
+/** "December 2026" for "2026-12". */
+export const monthName = (month: string) => part(`${month}-15T12:00:00+05:30`, { month: "long", year: "numeric" });
+
+/** "just now", "10 min ago", "2 h ago", "Yesterday", then the date. */
+export function timeAgo(iso: string, now = new Date()) {
+  const minutes = Math.floor((now.getTime() - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const then = istDate(new Date(iso));
+  if (then === istDate(now)) return `${Math.floor(minutes / 60)} h ago`;
+  return then === istDate(new Date(now.getTime() - 86_400_000)) ? "Yesterday" : day(iso);
+}

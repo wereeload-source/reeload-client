@@ -8,6 +8,7 @@ export function useLogContact() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logContact,
-    onSuccess: () => invalidate(queryClient, queryKeys.contacts.all, queryKeys.dashboard.all),
+    onSuccess: () =>
+      invalidate(queryClient, queryKeys.contacts.all, queryKeys.dashboard.all, queryKeys.clients.all, queryKeys.jobs.counts()),
   });
 }

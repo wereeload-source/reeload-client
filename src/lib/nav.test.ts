@@ -37,7 +37,14 @@ describe("navigation by role", () => {
 describe("menuFor", () => {
   it("lists the role's pages in menu order, home page first", () => {
     expect(menuFor("ops")[0]).toBe("assign");
-    expect(menuFor("ops").map((k) => NAV[k].label)).toEqual(["Unassigned", "Calendar", "Review files", "Reelmakers and leave", "Clients"]);
+    expect(menuFor("ops").map((k) => NAV[k].label)).toEqual([
+      "Unassigned",
+      "Calendar",
+      "Jobs",
+      "Reelmakers",
+      "Availability",
+      "Files and review",
+    ]);
     expect(new Set(menuFor("admin")).size).toBe(menuFor("admin").length);
   });
 });

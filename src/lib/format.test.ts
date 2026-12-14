@@ -1,4 +1,4 @@
-import { fileSize, hours, initials, inr, istInstant, num, statusLabel } from "./format";
+import { fileSize, hours, initials, inr, istInstant, num, statusLabel, timeAgo } from "./format";
 
 describe("formatting", () => {
   it("shows rupees in the Indian style and a dash for nothing", () => {
@@ -19,5 +19,15 @@ describe("formatting", () => {
     expect(initials("Ravi  Reelmaker")).toBe("RR");
     expect(initials("")).toBe("?");
     expect(statusLabel("follow_up")).toBe("Follow up");
+  });
+});
+
+describe("timeAgo", () => {
+  const now = new Date("2026-12-14T12:00:00+05:30");
+
+  it("says how long ago a notice arrived", () => {
+    expect(timeAgo("2026-12-14T11:50:00+05:30", now)).toBe("10 min ago");
+    expect(timeAgo("2026-12-14T09:30:00+05:30", now)).toBe("2 h ago");
+    expect(timeAgo("2026-12-13T23:00:00+05:30", now)).toBe("Yesterday");
   });
 });

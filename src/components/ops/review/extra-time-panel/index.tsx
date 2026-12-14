@@ -1,7 +1,8 @@
 import { Timer } from "lucide-react";
-import { DecideExtraTime } from "@/components/ops/review/decide-extra-time";
 import { Cell, DataTable, Row } from "@/components/shared/data-table";
+import { ExtraTimeDialog } from "@/components/shared/extra-time-dialog";
 import { Panel } from "@/components/ui";
+import { duration } from "@/lib/format";
 import type { ExtraTimeRow } from "@/lib/types";
 
 /** Extra time added on shoots; only the admin decides whether to charge it. */
@@ -22,7 +23,20 @@ export function ExtraTimePanel({ rows, canDecide }: { rows: ExtraTimeRow[]; canD
               {e.minutes} min{e.note ? ` · ${e.note}` : ""}
             </Cell>
             <Cell className="text-mute">{e.added_by_name}</Cell>
-            <Cell className="text-right">{canDecide && <DecideExtraTime id={e.id} />}</Cell>
+            <Cell className="text-right">
+              {canDecide && (
+                <ExtraTimeDialog
+                  extraId={e.id}
+                  size="sm"
+                  description={`${e.code} · ${e.client_name}`}
+                  details={[
+                    { label: "Extra time", value: <span className="font-mono">+{duration(e.minutes)}</span> },
+                    { label: "Added by", value: e.added_by_name },
+                    { label: "Note", value: e.note },
+                  ]}
+                />
+              )}
+            </Cell>
           </Row>
         ))}
       </DataTable>

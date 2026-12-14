@@ -1,6 +1,6 @@
-import type { Candidate, Job, JobPayments, Paged, PaymentMethod, ShareLink, UploadRow } from "@/lib/types";
+import type { Candidate, Job, JobActivity, JobCounts, JobPayments, Paged, PaymentMethod, ShareLink, UploadRow } from "@/lib/types";
 import { endpoints } from "./endpoints";
-import { get, type Params, post } from "./helpers";
+import { get, type Params, patch, post, put } from "./helpers";
 
 export type CheckinInfo = {
   verified_at: string | null;
@@ -20,7 +20,10 @@ export interface AdvanceInput {
   amount: number;
   method: PaymentMethod;
   reference: string | null;
+  paid_on?: string;
 }
+
+export type UpdateJobInput = Record<string, string | number | boolean | null>;
 
 export interface RescheduleInput {
   starts_at: string;
@@ -39,8 +42,12 @@ export interface ExtraTimeInput {
 }
 
 export const listJobs = (params: Params) => get<Paged<Job>>(endpoints.jobs.base, params);
+export const getJobCounts = () => get<JobCounts>(endpoints.jobs.counts);
+export const getJobActivity = (jobId: string) => get<JobActivity>(endpoints.jobs.activity(jobId));
 export const getJob = (jobId: string) => get<Job>(endpoints.jobs.byId(jobId));
 export const createJob = (input: CreateJobInput) => post<Job>(endpoints.jobs.base, input);
+export const updateJob = (jobId: string, input: UpdateJobInput) => patch<Job>(endpoints.jobs.byId(jobId), input);
+export const setAgreedAmount = (jobId: string, amount: number) => put<Job>(endpoints.jobs.amount(jobId), { agreed_amount: amount });
 export const recordAdvance = (jobId: string, input: AdvanceInput) => post(endpoints.jobs.advance(jobId), input);
 export const confirmJob = (jobId: string) => post(endpoints.jobs.confirm(jobId));
 export const rescheduleJob = (jobId: string, input: RescheduleInput) => post(endpoints.jobs.reschedule(jobId), input);
@@ -57,4 +64,5 @@ export const createShareLink = (jobId: string, includeRaw: boolean) =>
   post<{ url: string }>(endpoints.jobs.shareLinks(jobId), { include_raw: includeRaw });
 export const revokeShareLink = (linkId: string) => post(endpoints.shareLinks.revoke(linkId));
 export const getCandidates = (jobId: string) => get<Candidate[]>(endpoints.jobs.candidates(jobId));
-export const assignJob = (jobId: string, reelmakerId: string) => post(endpoints.jobs.assign(jobId), { reelmaker_id: reelmakerId });
+export const assignJob = (jobId: string, reelmakerId: string, replace?: boolean, reason?: string | null) =>
+  post(endpoints.jobs.assign(jobId), { reelmaker_id: reelmakerId, ...(replace ? { replace } : {}), ...(reason ? { reason } : {}) });

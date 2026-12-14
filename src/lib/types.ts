@@ -42,6 +42,37 @@ export interface Assignment {
   reelmaker_id: string;
   status: "pending" | "accepted" | "declined" | "cancelled";
   full_name: string;
+  kind?: "full_time" | "freelance" | null;
+  assigned_at?: string;
+  responded_at?: string | null;
+}
+
+export type JobView =
+  | "all"
+  | "checkin_approval"
+  | "ready_for_review"
+  | "overdue_uploads"
+  | "link_not_sent"
+  | "pending_approval"
+  | "extra_time";
+
+export type FilesKind = "raw_late" | "edited_late" | "checkin_waiting" | "ready_for_review" | "link_not_sent";
+export type FilesState = { kind: FilesKind; hours_late: number | null } | null;
+
+export interface JobExtraTime {
+  id: string;
+  minutes: number;
+  note: string | null;
+  added_by_name: string | null;
+  created_at: string;
+  with_sales: boolean;
+}
+
+export interface Deadlines {
+  raw_due: string;
+  edited_due: string;
+  raw_deletes_at: string;
+  edited_deletes_at: string;
 }
 
 export interface Job {
@@ -49,6 +80,7 @@ export interface Job {
   code: string;
   status: JobStatus;
   city: string;
+  area?: string | null;
   address: string | null;
   maps_url: string | null;
   starts_at: string | null;
@@ -57,6 +89,13 @@ export interface Job {
   onsite_contact_phone: string | null;
   brief: string | null;
   consent: boolean;
+  files_state?: FilesState;
+  /** What is still owed; only sent to roles that see money, on the job list. */
+  balance?: Money;
+  /** Only on a single job. */
+  deadlines?: Deadlines | null;
+  /** Only on a single job; no amounts. */
+  extra_time?: JobExtraTime[];
   confirmed_at: string | null;
   created_at: string;
   client_name: string;
@@ -78,6 +117,8 @@ export interface QueueJob extends Job {
 
 export interface AssignQueue {
   unassigned: QueueJob[];
+  counts: { all: number; within48h: number; week: number };
+  cities: string[];
   flagged: number;
   awaiting_reply: {
     id: string;
@@ -100,6 +141,9 @@ export interface Candidate {
   same_city: boolean;
   availability: "free" | "busy" | "leave";
   shoots_next7_days: number;
+  month_minutes?: number;
+  busy_from?: string | null;
+  busy_to?: string | null;
 }
 
 export interface Reelmaker {
@@ -109,15 +153,24 @@ export interface Reelmaker {
   active: boolean;
   kind: "full_time" | "freelance";
   base_city: string;
+  next_shoot_at?: string | null;
+  month_minutes?: number;
+  leave_from?: string | null;
 }
 
 export interface LeaveRow {
   id: string;
   reelmaker_id: string;
-  reelmaker_name?: string;
+  full_name: string;
   starts_at: string;
   ends_at: string;
   note: string | null;
+  added_by_name: string | null;
+}
+
+export interface LeaveList {
+  items: LeaveRow[];
+  counts: { upcoming: number; past: number };
 }
 
 export interface Shoot {
@@ -186,6 +239,83 @@ export interface ReviewRow {
   reelmaker: string | null;
   raw_overdue: boolean;
   edited_overdue: boolean;
+  area: string | null;
+  duration_minutes: number;
+  uploaded_at: string | null;
+  raw_deletes_at: string;
+}
+
+export interface ReviewList {
+  items: ReviewRow[];
+  counts: { ready: number; overdue: number; released: number };
+}
+
+export interface JobCounts {
+  all: number;
+  checkin_approval: number;
+  ready_for_review: number;
+  overdue_uploads: number;
+  link_not_sent: number;
+  unassigned: number;
+  draft: number;
+  confirmed: number;
+  extra_time: number;
+  calls_today: number;
+  /** Only sent to roles that see money. */
+  pending_approval?: number;
+  cities: string[];
+}
+
+export interface ActivityItem {
+  id: number;
+  title: string;
+  at: string;
+  by: string | null;
+  kind: "assignment" | "job";
+}
+
+export interface JobActivity {
+  items: ActivityItem[];
+  /** When the job first reached each status. */
+  reached: Partial<Record<JobStatus, string>>;
+}
+
+export interface BoardJob {
+  id: string;
+  code: string;
+  status: JobStatus;
+  city: string;
+  starts_at: string;
+  duration_minutes: number | null;
+  client_name: string;
+  reelmakers: { id: string; full_name: string; status: string }[];
+}
+
+export interface CalendarBoard {
+  from: string;
+  to: string;
+  jobs: BoardJob[];
+  leave: { reelmaker_id: string; full_name: string; starts_at: string; ends_at: string }[];
+  reelmakers: { id: string; full_name: string; base_city: string }[];
+}
+
+export interface HoursDetail {
+  month: string;
+  reelmaker_id: string;
+  shoots: number;
+  booked_hours: number;
+  extra_hours: number;
+  total_hours: number;
+  items: {
+    job_id: string;
+    code: string;
+    city: string;
+    client_name: string;
+    job_status: JobStatus;
+    starts_at: string;
+    booked_minutes: number;
+    extra_minutes: number;
+  }[];
 }
 
 export interface LedgerRow {
@@ -272,10 +402,50 @@ export interface ContactRow {
   note: string | null;
   created_at: string;
   salesperson_name: string;
+  client_id?: string | null;
+  client_jobs?: number;
+  /** The first job booked for the client after this call. */
+  job?: { id: string; code: string } | null;
+}
+
+export type CallStats = { spoken: number; approved: number; rejected: number };
+
+export interface Client {
+  id: string;
+  name: string;
+  contact_name: string | null;
+  phone: string;
+  whatsapp: string | null;
+  city: string | null;
+  address: string | null;
+  maps_url: string | null;
+  created_at: string;
+}
+
+export interface ClientRow extends Client {
+  jobs: number;
+  last_shoot_at: string | null;
+  balance_due: number;
+}
+
+export interface ClientList {
+  items: ClientRow[];
+  total: number;
+  cities: string[];
+}
+
+export interface ClientDetail extends Client {
+  total_jobs: number;
+  total_agreed: number;
+  balance_due: number;
+  jobs: LedgerRow[];
+  contacts: ContactRow[];
 }
 
 export interface Contacts {
   date: string;
+  today: CallStats;
+  yesterday: CallStats;
   counts: { salesperson_id: string; full_name: string; spoken: number; approved: number; rejected: number; follow_ups: number }[];
   items: ContactRow[];
 }

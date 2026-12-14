@@ -11,6 +11,7 @@ const payments = ["payments"] as const;
 const priceChanges = ["price-changes"] as const;
 const contacts = ["contacts"] as const;
 const hours = ["hours"] as const;
+const clients = ["clients"] as const;
 const users = ["users"] as const;
 const settings = ["settings"] as const;
 const shoots = ["shoots"] as const;
@@ -27,6 +28,8 @@ export const queryKeys = {
     list: (filters: Filters) => [...jobs, "list", filters] as const,
     details: () => [...jobs, "detail"] as const,
     detail: (jobId: string) => [...jobs, "detail", jobId] as const,
+    counts: () => [...jobs, "list", "counts"] as const,
+    activity: (jobId: string) => [...jobs, "detail", jobId, "activity"] as const,
     payments: (jobId: string) => [...jobs, "detail", jobId, "payments"] as const,
     uploads: (jobId: string) => [...jobs, "detail", jobId, "uploads"] as const,
     shareLinks: (jobId: string) => [...jobs, "detail", jobId, "share-links"] as const,
@@ -36,14 +39,14 @@ export const queryKeys = {
   },
   assign: {
     all: assign,
-    queue: () => [...assign, "queue"] as const,
-    leave: () => [...assign, "leave"] as const,
+    queue: (filters?: Filters) => (filters ? ([...assign, "queue", filters] as const) : ([...assign, "queue"] as const)),
+    leave: (filters?: Filters) => (filters ? ([...assign, "leave", filters] as const) : ([...assign, "leave"] as const)),
     reelmakers: (filters?: Filters) => [...assign, "reelmakers", filters] as const,
   },
   review: {
     all: review,
     lists: () => [...review, "list"] as const,
-    list: () => [...review, "list"] as const,
+    list: (filters?: Filters) => (filters ? ([...review, "list", filters] as const) : ([...review, "list"] as const)),
     checkins: () => [...review, "checkins"] as const,
     extraTime: (filters?: Filters) => [...review, "extra-time", filters] as const,
   },
@@ -61,7 +64,17 @@ export const queryKeys = {
     lists: () => [...contacts, "list"] as const,
     list: (filters: Filters) => [...contacts, "list", filters] as const,
   },
-  hours: { all: hours, list: (filters: Filters) => [...hours, "list", filters] as const },
+  clients: {
+    all: clients,
+    list: (filters: Filters) => [...clients, "list", filters] as const,
+    detail: (clientId: string) => [...clients, "detail", clientId] as const,
+    lookup: (phone: string) => [...clients, "lookup", phone] as const,
+  },
+  hours: {
+    all: hours,
+    list: (filters: Filters) => [...hours, "list", filters] as const,
+    detail: (reelmakerId: string, filters: Filters) => [...hours, "detail", reelmakerId, filters] as const,
+  },
   users: { all: users, lists: () => [...users, "list"] as const, list: () => [...users, "list"] as const },
   settings: { all: settings, list: () => [...settings, "list"] as const },
   shoots: {

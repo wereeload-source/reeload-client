@@ -20,7 +20,7 @@ pnpm dev                       # http://localhost:3000
 
 `NEXT_PUBLIC_API_URL` is the only setting. It is built into the JavaScript, so anyone can read it: put an address there, never a secret, and rebuild after changing it. The API's `FRONTEND_URL` must list this site's origin (CORS with cookies).
 
-Start the API first (see reeload-server's README), then sign in with a seeded account such as `admin@reeload.test` or `reelmaker@reeload.test` (or the reelmaker's phone number `+919876500001`), password `Reeload#2025`, local development only. Open the reelmaker app on a phone or a narrow window.
+Start the API first (see reeload-server's README), then sign in with a seeded account such as `admin@reeload.test` or `reelmaker@reeload.test` (or the reelmaker's phone number `+919876500001`), with the `SEED_PASSWORD` you set when seeding the API (there is no default password), local development only. Open the reelmaker app on a phone or a narrow window.
 
 | Command | What it does |
 | --- | --- |

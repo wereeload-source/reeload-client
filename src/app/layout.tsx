@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Geist_Mono, Inter, Italiana } from "next/font/google";
 import { Providers } from "@/components/auth/providers";
 import "./globals.css";
 
-// The mockup's three typefaces: Inter for text, Space Grotesk for headings, JetBrains Mono for times, codes and money.
+// The design's typefaces: Inter for text, Geist Mono for IDs, times and money, Italiana for the wordmark.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], weight: ["500", "600", "700"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400", "500"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400", "500"] });
+const italiana = Italiana({ variable: "--font-italiana", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: "Reeload",
@@ -16,12 +16,12 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Reeload", statusBarStyle: "black" },
 };
 
-export const viewport: Viewport = { themeColor: "#0e1116", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#142450", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-IN" className="light" data-theme="light">
-      <body className={`${inter.variable} ${grotesk.variable} ${jetbrains.variable} antialiased`}>
+      <body className={`${inter.variable} ${mono.variable} ${italiana.variable} antialiased`}>
         <Providers>{children}</Providers>
       </body>
     </html>

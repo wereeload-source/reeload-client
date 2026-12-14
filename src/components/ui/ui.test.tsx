@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { Avatar, Empty, Kpi, StatusChip } from ".";
 
 describe("small UI pieces", () => {
-  it("labels job statuses in plain words, as in the mockup", () => {
+  it("labels job statuses in plain words, as in the design", () => {
     render(
       <>
         <StatusChip status="uploaded" />
@@ -10,7 +10,7 @@ describe("small UI pieces", () => {
       </>,
     );
     expect(screen.getByText("Uploaded")).toBeInTheDocument();
-    expect(screen.getByText("Awaiting accept")).toBeInTheDocument();
+    expect(screen.getByText("Assigned")).toBeInTheDocument();
   });
   it("shows initials in avatars without exposing them to screen readers", () => {
     const { container } = render(<Avatar name="Sana Sales" />);

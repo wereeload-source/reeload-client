@@ -9,6 +9,6 @@ export function useDecideExtraTime() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ extraId, decision }: { extraId: string; decision: ExtraTimeDecision }) => decideExtraTime(extraId, decision),
-    onSuccess: () => invalidate(queryClient, queryKeys.review.all, queryKeys.priceChanges.all, queryKeys.dashboard.all),
+    onSuccess: () => invalidate(queryClient, queryKeys.review.all, queryKeys.priceChanges.all, queryKeys.dashboard.all, queryKeys.jobs.all),
   });
 }

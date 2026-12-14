@@ -1,6 +1,6 @@
 import { Hourglass } from "lucide-react";
 import { Cell, DataTable, Row } from "@/components/shared/data-table";
-import { colSize, Panel } from "@/components/ui";
+import { Panel } from "@/components/ui";
 import { dayTime } from "@/lib/format";
 import { jobHref } from "@/lib/links";
 import type { AssignQueue } from "@/lib/types";
@@ -8,7 +8,7 @@ import type { AssignQueue } from "@/lib/types";
 /** Jobs offered to a reelmaker who has not accepted or declined yet. */
 export function AwaitingReplyPanel({ rows }: { rows: AssignQueue["awaiting_reply"] }) {
   return (
-    <Panel title="Waiting for the reelmaker to reply" icon={Hourglass} className={colSize("half")}>
+    <Panel title="Waiting for the reelmaker to reply" icon={Hourglass}>
       <DataTable
         label="Waiting for a reply"
         minWidth={420}

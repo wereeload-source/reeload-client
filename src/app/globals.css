@@ -2,53 +2,77 @@
 @import "@heroui/styles";
 
 /*
- * Reeload theme, from the approved UI mockups (ReelOps – UI Mockups): a light console on a cool grey
- * page, white cards, a near-black navigation bar, one red-orange accent, Space Grotesk headings,
- * Inter body and JetBrains Mono for times, codes and money.
+ * ReelOps design tokens, from the Figma file "Reeload Application" (Foundation page): a navy brand,
+ * white and near-white surfaces, soft status colours, Inter text and Geist Mono for IDs, times and money.
+ * Screens use these names only. To change the look, change a value here.
  */
 :root,
 :root.light {
   color-scheme: light;
 
-  --bg: #f3f4f6;
+  /* Surfaces */
+  --bg: #f3f4f7;
+  --surface-default: #f9fafd;
   --paper: #ffffff;
-  --sub: #f7f8fa;
-  --line: #e3e5ea;
-  --line2: #edeef1;
-  --edge: #c9cdd5;
-  --ink: #0e1116;
-  --mute: #5b6472;
-  --mute2: #4a5260;
+  --sub: #f3f4f7;
 
-  --rec: #c93a06;
-  --recs: #fff7f3;
-  --ok: #0b6b4f;
-  --oks: #e3f4ec;
-  --info: #1f4fd8;
-  --infos: #e6edff;
-  --warn: #8a5300;
-  --warns: #fff1d6;
-  --bad: #b3261e;
-  --bads: #fde7e5;
-  --neutral: #3a424f;
-  --neutrals: #edeef1;
+  /* Borders */
+  --line: #e3e7f0;
+  --line2: #eceef4;
+  --edge: #d1d5dd;
+  --edge-strong: #6d737f;
 
-  --side: #0e1116;
-  --side2: #1e242d;
-  --side3: #1a1f27;
-  --sideink: #e8eaee;
-  --sidemute: #c3c8d1;
-  --sidemute2: #a9b0bc;
+  /* Text */
+  --ink: #131823;
+  --mute2: #505561;
+  --mute: #6d737f;
 
-  /* HeroUI tokens on the same palette, so its components match the mockup. */
-  --accent: #c93a06;
+  /* Brand */
+  --brand: #142450;
+  --brand-950: #081437;
+  --brand-700: #2b4bad;
+  --brand-300: #a9c3fe;
+  --brand-200: #cddcff;
+  --brand-tint: #f3f7fe;
+
+  /* Status: solid, text, soft background, border */
+  --ok: #00823a;
+  --okt: #03672d;
+  --oks: #effaf0;
+  --okb: #c1e8c8;
+  --info: #0573aa;
+  --infot: #005b88;
+  --infos: #eff8ff;
+  --infob: #bce2fe;
+  --pend: #7550c2;
+  --pendt: #5f3aa3;
+  --pends: #f7f5ff;
+  --pendb: #ded6fe;
+  --warn: #9a6200;
+  --warnt: #7c4f00;
+  --warns: #fff6e5;
+  --warnb: #f5dca8;
+  --bad: #c51e21;
+  --badt: #a30310;
+  --bads: #fff4f2;
+  --badb: #ffd1cc;
+  --crit: #c5025b;
+  --critt: #9e0348;
+  --crits: #fff3f6;
+  --critb: #feced7;
+  --neutral: #505561;
+  --neutrals: #f3f4f7;
+  --neutralb: #e3e7f0;
+
+  /* HeroUI tokens on the same palette, so its components match the design. */
+  --accent: var(--brand);
   --accent-foreground: #ffffff;
-  --focus: #9db7ff;
-  --success: #0b6b4f;
+  --focus: #6f94f5;
+  --success: var(--ok);
   --success-foreground: #ffffff;
-  --warning: #8a5300;
+  --warning: var(--warn);
   --warning-foreground: #ffffff;
-  --danger: #b3261e;
+  --danger: var(--bad);
   --danger-foreground: #ffffff;
   --background: var(--bg);
   --foreground: var(--ink);
@@ -56,46 +80,64 @@
   --surface: var(--paper);
   --overlay: var(--paper);
   --border: var(--line);
-  --separator: var(--line2);
+  --separator: var(--line);
   --field-background: #ffffff;
   --field-foreground: var(--ink);
-  --field-border: var(--edge);
+  --field-border: var(--line);
   --field-border-width: 1px;
-  --field-radius: 8px;
-  --radius: 0.5rem;
+  --field-radius: 6px;
+  --radius: 0.375rem;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface-default: var(--surface-default);
   --color-paper: var(--paper);
   --color-sub: var(--sub);
   --color-line: var(--line);
   --color-line2: var(--line2);
   --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-mute2: var(--mute2);
-  --color-rec: var(--rec);
-  --color-recs: var(--recs);
+  --color-brand: var(--brand);
+  --color-brand-950: var(--brand-950);
+  --color-brand-700: var(--brand-700);
+  --color-brand-300: var(--brand-300);
+  --color-brand-200: var(--brand-200);
+  --color-brand-tint: var(--brand-tint);
   --color-ok: var(--ok);
+  --color-okt: var(--okt);
   --color-oks: var(--oks);
+  --color-okb: var(--okb);
   --color-info: var(--info);
+  --color-infot: var(--infot);
   --color-infos: var(--infos);
+  --color-infob: var(--infob);
+  --color-pend: var(--pend);
+  --color-pendt: var(--pendt);
+  --color-pends: var(--pends);
+  --color-pendb: var(--pendb);
   --color-warn: var(--warn);
+  --color-warnt: var(--warnt);
   --color-warns: var(--warns);
+  --color-warnb: var(--warnb);
   --color-bad: var(--bad);
+  --color-badt: var(--badt);
   --color-bads: var(--bads);
+  --color-badb: var(--badb);
+  --color-crit: var(--crit);
+  --color-critt: var(--critt);
+  --color-crits: var(--crits);
+  --color-critb: var(--critb);
   --color-neutral: var(--neutral);
   --color-neutrals: var(--neutrals);
-  --color-side: var(--side);
-  --color-side2: var(--side2);
-  --color-side3: var(--side3);
-  --color-sideink: var(--sideink);
-  --color-sidemute: var(--sidemute);
-  --color-sidemute2: var(--sidemute2);
+  --color-neutralb: var(--neutralb);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-display: var(--font-grotesk), var(--font-inter), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-brand: var(--font-italiana), Georgia, serif;
 }
 
 body {
@@ -103,27 +145,57 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 20px;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-/* Mockup cards: white, 1px #E3E5EA edge, 14px corners, no shadow. */
-.card {
-  box-shadow: none;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-/* Table headers: small uppercase grey, as in the mockup. */
-.table__column {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 12px;
-  color: var(--mute);
-  font-weight: 600;
+/* HeroUI's parts, shaped like the Figma components. In the components layer so utilities still win. */
+@layer components {
+  .button {
+    border-radius: 6px;
+  }
+  .button--outline {
+    background: var(--paper);
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+  .card {
+    box-shadow: none;
+    background: var(--surface-default);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .modal__dialog,
+  .alert-dialog__dialog {
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .table__column {
+    background: var(--sub);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--mute2);
+  }
+  .table__cell {
+    font-size: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+  .table__row:last-child .table__cell {
+    border-bottom: 0;
+  }
+  .input,
+  .textarea,
+  .search-field__group,
+  .select__trigger {
+    box-shadow: none;
+    border: 1px solid var(--line);
+  }
 }

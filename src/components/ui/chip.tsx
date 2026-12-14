@@ -1,37 +1,38 @@
 import { Chip as HeroChip } from "@heroui/react";
-import { statusLabel } from "@/lib/format";
-import type { JobStatus } from "@/lib/types";
-import { TONE, type Tone } from "./tone";
+import { jobStatusText, jobTone } from "@/lib/jobs/status";
+import { TONE, TONE_DOT, type Tone } from "./tone";
 
-/** A rounded status pill (HeroUI Chip in the mockup's colours). */
-export function Chip({ children, tone = "neutral", className = "" }: { children: React.ReactNode; tone?: Tone; className?: string }) {
+/** A status pill: soft colour, thin border, and a dot when it names a state. */
+export function Chip({
+  children,
+  tone = "neutral",
+  dot,
+  className = "",
+}: {
+  children: React.ReactNode;
+  tone?: Tone;
+  dot?: boolean;
+  className?: string;
+}) {
   return (
-    <HeroChip size="sm" variant="soft" className={`rounded-full px-2.5 font-semibold whitespace-nowrap ${TONE[tone]} ${className}`}>
+    <HeroChip
+      size="sm"
+      variant="soft"
+      className={`h-[22px] gap-1.5 rounded-full border px-2 text-xs font-medium whitespace-nowrap ${TONE[tone]} ${className}`}
+    >
+      {dot && <span aria-hidden className={`size-1.5 flex-none rounded-full ${TONE_DOT[tone]}`} />}
       {children}
     </HeroChip>
   );
 }
 
-const STATUS_TONE: Record<JobStatus, Tone> = {
-  lead: "neutral",
-  draft: "neutral",
-  confirmed: "info",
-  assigned: "warn",
-  accepted: "ok",
-  reached: "info",
-  uploaded: "info",
-  released: "ok",
-  paid: "ok",
-  delivered: "ok",
-  closed: "neutral",
-  cancelled: "bad",
-};
-
-const STATUS_TEXT: Partial<Record<JobStatus, string>> = { assigned: "Awaiting accept" };
-
 /** A job's status in plain words, in its tone. */
 export function StatusChip({ status }: { status: string }) {
-  return <Chip tone={STATUS_TONE[status as JobStatus] ?? "neutral"}>{STATUS_TEXT[status as JobStatus] ?? statusLabel(status)}</Chip>;
+  return (
+    <Chip tone={jobTone(status)} dot>
+      {jobStatusText(status)}
+    </Chip>
+  );
 }
 
 /** "Paid" or "Balance due" for a money balance. */

@@ -1,36 +1,76 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { useCrumb } from "@/components/layout/breadcrumbs";
+import { FilterSelect } from "@/components/shared/filter-select";
 import { Loaded } from "@/components/shared/loaded";
 import { PageBar } from "@/components/shared/page-bar";
-import { PanelSkeleton } from "@/components/shared/page-skeleton";
-import { Columns } from "@/components/ui";
+import { QuickViews } from "@/components/shared/quick-views";
+import { SearchBox } from "@/components/shared/search-box";
 import { useAssignQueue } from "@/hooks/ops/assign/use-assign-queue";
-import { useLeave } from "@/hooks/ops/assign/use-leave";
-import { useReelmakers } from "@/hooks/ops/assign/use-reelmakers";
+import { choiceParam, textParam } from "@/lib/url-state";
 import { AwaitingReplyPanel } from "./awaiting-reply-panel";
-import { AssignBoard } from "./board";
-import { AddLeave } from "./leave";
-import { LeavePanel } from "./leave-panel";
+import { QueueTable } from "./queue-table";
 
-/** Operations: unassigned jobs, who has not replied yet, and who is on leave. */
+const VIEWS = [
+  { id: "all", label: "All unassigned" },
+  { id: "48h", label: "Within 48 hours" },
+  { id: "week", label: "This week" },
+] as const;
+
+const DAYS = [
+  { id: "any", label: "Any time" },
+  { id: "14", label: "Next 14 days" },
+  { id: "30", label: "Next 30 days" },
+] as const;
+
+/** Operations: confirmed shoots that need a reelmaker, and who has not replied yet. */
 export function AssignScreen() {
-  const queue = useAssignQueue();
-  const reelmakers = useReelmakers();
-  const leave = useLeave();
+  const sp = useSearchParams();
+  const view = choiceParam(
+    sp.get("view"),
+    VIEWS.map((v) => v.id),
+    "all",
+  );
+  const days = choiceParam(
+    sp.get("days"),
+    DAYS.map((d) => d.id),
+    "any",
+  );
+  const q = textParam(sp.get("q"));
+  const city = textParam(sp.get("city"));
+  const queue = useAssignQueue({ view, q: q || undefined, city: city || undefined, days: days === "any" ? undefined : days });
+  const counts = queue.data?.counts;
+  const countList = counts && [counts.all, counts.within48h, counts.week];
+  useCrumb(view === "all" ? null : VIEWS.find((v) => v.id === view)?.label);
+
   return (
     <>
-      <PageBar title="Unassigned jobs" note="Prices are hidden for Operations. Overlapping bookings are refused by the system.">
-        {reelmakers.data && <AddLeave reelmakers={reelmakers.data} />}
-      </PageBar>
+      <PageBar
+        title="Unassigned jobs"
+        subtitle={
+          counts
+            ? `${counts.all} confirmed ${counts.all === 1 ? "job needs" : "jobs need"} a reelmaker · ${counts.within48h} ${counts.within48h === 1 ? "starts" : "start"} within 48 hours`
+            : "Confirmed jobs that need a reelmaker"
+        }
+      />
+      <QuickViews label="Unassigned views" current={view} views={VIEWS.map((v, i) => ({ ...v, count: countList?.[i] }))} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchBox placeholder="Search by job ID, client or area" value={q} />
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            label="City"
+            param="city"
+            value={city}
+            options={[{ id: "all", label: "All" }, ...(queue.data?.cities ?? []).map((c) => ({ id: c, label: c }))]}
+          />
+          <FilterSelect label="Shoot date" param="days" value={days} options={[...DAYS]} />
+        </div>
+      </div>
       <Loaded query={queue}>
         {({ unassigned, awaiting_reply }) => (
           <>
-            <AssignBoard jobs={unassigned} />
-            <Columns>
-              <AwaitingReplyPanel rows={awaiting_reply} />
-              <Loaded query={leave} skeleton={<PanelSkeleton />}>
-                {(rows) => <LeavePanel leave={rows} reelmakers={reelmakers.data ?? []} />}
-              </Loaded>
-            </Columns>
+            <QueueTable jobs={unassigned} filtered={view !== "all" || !!q || !!city || days !== "any"} />
+            {awaiting_reply.length > 0 && <AwaitingReplyPanel rows={awaiting_reply} />}
           </>
         )}
       </Loaded>
