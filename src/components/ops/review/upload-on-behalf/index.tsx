@@ -4,6 +4,7 @@ import { CircleCheck, CloudUpload, Eye, FileImage, FileVideo, FolderOpen, Pause,
 import { useRef, useState } from "react";
 import { useMe } from "@/components/auth/session-gate";
 import { SelectInput } from "@/components/shared/fields";
+import { IconButton } from "@/components/shared/icon-button";
 import { Callout } from "@/components/ui";
 import { useOpenDownload } from "@/hooks/jobs/detail/use-open-download";
 import { type QueuedFile, useUploadQueue } from "@/hooks/ops/review/use-upload-queue";
@@ -16,14 +17,6 @@ const KINDS = [
   { id: "raw", label: "Raw" },
   { id: "edited", label: "Edited" },
 ];
-
-function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Button isIconOnly size="sm" variant="ghost" aria-label={label} onPress={onPress} className="text-mute2">
-      {children}
-    </Button>
-  );
-}
 
 function FileRow({
   item,
