@@ -1,18 +1,16 @@
 "use client";
-import { Alert, Button, Card, InputOTP, Label, Link, ProgressBar, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { Camera, CheckCircle2, MapPin, Phone, RotateCw, Upload, User } from "lucide-react";
+import { Alert, Button, Card, InputOTP, Label, Link } from "@heroui/react";
+import { Camera, CheckCircle2, MapPin, Phone, User } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MFooter, MHeader, MMain } from "@/components/reelmaker/header";
+import { ShootUploads } from "@/components/reelmaker/shoot/uploads";
 import { useCompleteCheckin } from "@/hooks/reelmaker/shoot/use-complete-checkin";
 import { useStartCheckin } from "@/hooks/reelmaker/shoot/use-start-checkin";
-import { useUploadFile } from "@/hooks/reelmaker/shoot/use-upload-file";
 import { useUploadProofPhoto } from "@/hooks/reelmaker/shoot/use-upload-proof-photo";
 import { useVerifyCheckinCode } from "@/hooks/reelmaker/shoot/use-verify-checkin-code";
 import { formatErrorMessage } from "@/lib/errors";
-import { fileSize } from "@/lib/format";
 import type { Stage } from "@/lib/reelmaker/shoots";
 import type { UploadRow } from "@/lib/types";
-import { keepAwake, type Progress, type UploadKind } from "@/lib/uploader";
 
 export type ShootInfo = {
   client: string;
@@ -215,7 +213,7 @@ export function ShootFlow({
 
         {stage === "photos" && <LivePhotos jobId={jobId} ids={photoIds} onTaken={setPhotoIds} onError={onPhotoError} />}
 
-        {stage === "upload" && <Uploads jobId={jobId} existing={files} />}
+        {stage === "upload" && <ShootUploads jobId={jobId} existing={files} />}
 
         {error && <Problem>{error}</Problem>}
       </MMain>
@@ -374,148 +372,6 @@ function LivePhotos({
           </Card>
         );
       })}
-    </>
-  );
-}
-
-type Item = { key: string; name: string; size: number; file: File; p: Progress };
-
-function Uploads({ jobId, existing }: { jobId: string; existing: UploadRow[] }) {
-  const [kind, setKind] = useState<UploadKind>("raw");
-  const [items, setItems] = useState<Item[]>([]);
-  const upload = useUploadFile();
-  const input = useRef<HTMLInputElement>(null);
-
-  const update = (key: string, p: Progress) => setItems((xs) => xs.map((x) => (x.key === key ? { ...x, p } : x)));
-
-  async function start(list: Item[], k: UploadKind) {
-    const release = await keepAwake();
-    for (const it of list) {
-      try {
-        await upload.mutateAsync({
-          jobId,
-          kind: k,
-          file: it.file,
-          onProgress: (p) => update(it.key, p),
-          signal: new AbortController().signal,
-        });
-      } catch (e) {
-        update(it.key, { ...it.p, state: "paused", error: formatErrorMessage(e) });
-      }
-    }
-    release();
-  }
-
-  function pick(files: FileList | null) {
-    const list = [...(files ?? [])].map((file) => ({
-      key: `${kind}:${file.name}:${file.size}`,
-      name: file.name,
-      size: file.size,
-      file,
-      p: { sent: 0, total: file.size, state: "uploading" as const },
-    }));
-    setItems((xs) => [...xs.filter((x) => !list.some((l) => l.key === x.key)), ...list]);
-    void start(list, kind);
-  }
-
-  const done = existing.filter((f) => f.status === "complete" && f.kind !== "proof");
-  const pct = (p: Progress) => Math.floor((p.sent / Math.max(p.total, 1)) * 100);
-
-  return (
-    <>
-      <ToggleButtonGroup
-        aria-label="File type"
-        selectionMode="single"
-        disallowEmptySelection
-        selectedKeys={new Set([kind])}
-        onSelectionChange={(keys) => setKind(([...keys][0] as UploadKind) ?? "raw")}
-        className="w-full"
-      >
-        <ToggleButton id="raw" className="flex-1">
-          Raw files
-        </ToggleButton>
-        <ToggleButton id="edited" className="flex-1">
-          <ToggleButtonGroup.Separator />
-          Edited reels
-        </ToggleButton>
-      </ToggleButtonGroup>
-      <div className="rounded-lg bg-warns px-3 py-2.5 text-[13px] font-medium text-warn">
-        {kind === "raw" ? "Raw files are due 2 hours after the shoot ends." : "Edited reels are due the day after the shoot."}
-      </div>
-      {/* No `capture` attribute: the phone offers Photos / gallery. */}
-      <input
-        ref={input}
-        type="file"
-        accept="image/*,video/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          pick(e.target.files);
-          e.target.value = "";
-        }}
-      />
-      <Button
-        fullWidth
-        size="lg"
-        variant="outline"
-        className="min-h-14 border-2 border-dashed border-[#9aa1ae] text-[15px]"
-        onPress={() => input.current?.click()}
-      >
-        <Upload aria-hidden className="size-5" /> Choose from Photos
-      </Button>
-
-      {items.map((u) => (
-        <Card key={u.key} className="gap-2 rounded-xl px-3.5 py-3">
-          <ProgressBar
-            value={pct(u.p)}
-            aria-label={u.name}
-            size="sm"
-            color={u.p.state === "done" ? "success" : u.p.state === "paused" ? "warning" : "accent"}
-            className="gap-2"
-          >
-            <div className="flex w-full justify-between gap-2 text-[13px]">
-              <span className="truncate font-mono font-semibold">{u.name}</span>
-              <span
-                className={`font-semibold whitespace-nowrap ${u.p.state === "done" ? "text-ok" : u.p.state === "paused" ? "text-warn" : "text-ink"}`}
-              >
-                {u.p.state === "done" ? "Done" : u.p.state === "paused" ? "Paused" : `${pct(u.p)}%`}
-              </span>
-            </div>
-            <ProgressBar.Track>
-              <ProgressBar.Fill />
-            </ProgressBar.Track>
-          </ProgressBar>
-          <div className="flex items-center justify-between gap-2 text-xs text-mute">
-            <span>{fileSize(u.size)}</span>
-            {u.p.state === "paused" && (
-              <Button size="sm" variant="outline" onPress={() => void start([u], u.key.startsWith("edited") ? "edited" : "raw")}>
-                <RotateCw aria-hidden className="size-3.5" /> Resume
-              </Button>
-            )}
-          </div>
-          {u.p.state === "paused" && <div className="text-xs text-warn">{u.p.error ?? "Connection dropped."}</div>}
-        </Card>
-      ))}
-      {items.length > 0 && (
-        <p className="m-0 text-xs leading-normal text-mute2">
-          Screen stays awake while uploading. If the connection drops, open this job and pick the same file again. It continues where it
-          stopped.
-        </p>
-      )}
-
-      {done.length > 0 && (
-        <Card className="gap-2 p-4">
-          <h2 className="m-0 text-base font-semibold">Already uploaded</h2>
-          {done.map((f) => (
-            <div key={f.id} className="flex justify-between gap-2 border-b border-line2 py-1.5 text-sm last:border-0">
-              <span className="truncate font-mono text-[13px]">{f.file_name}</span>
-              <span className="whitespace-nowrap text-mute">
-                {f.kind === "edited" ? "Edited" : "Raw"} · {fileSize(f.size_bytes)}
-              </span>
-            </div>
-          ))}
-        </Card>
-      )}
     </>
   );
 }

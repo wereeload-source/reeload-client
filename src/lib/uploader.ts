@@ -1,4 +1,5 @@
 "use client";
+import { ClientApiError } from "@/lib/api/client";
 import { completeUpload, createUpload, signUploadPart } from "@/lib/api/uploads";
 
 // Resumable multipart upload straight to R2. The API keeps the multipart UploadId; picking the same
@@ -17,21 +18,55 @@ export interface Progress {
 }
 export const partSize = (size: number) => Math.max(MIN_PART, Math.ceil(size / MAX_PARTS / MB) * MB);
 
+/** A weak signal can leave a request open for ever: give up on it and try again. */
+const STALL_MS = 60_000;
+
+export class ConnectionError extends Error {
+  constructor(message = "Connection dropped") {
+    super(message);
+    this.name = "ConnectionError";
+  }
+}
+
+export const isConnectionProblem = (e: unknown) =>
+  e instanceof ConnectionError || (e instanceof ClientApiError && (e.status === 0 || e.status === 429 || e.status >= 500));
+
 function putPart(url: string, blob: Blob, onBytes: (n: number) => void, signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     // Paused or cancelled while the part was being signed: do not start sending it.
     if (signal.aborted) return reject(new DOMException("Aborted", "AbortError"));
     const xhr = new XMLHttpRequest();
+    let stalled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        stalled = true;
+        xhr.abort();
+      }, STALL_MS);
+    };
     xhr.open("PUT", url);
-    xhr.upload.onprogress = (e) => onBytes(e.loaded);
+    xhr.upload.onprogress = (e) => {
+      watch();
+      onBytes(e.loaded);
+    };
     xhr.onload = () => {
+      clearTimeout(timer);
       const etag = xhr.getResponseHeader("ETag");
       if (xhr.status >= 200 && xhr.status < 300 && etag) resolve(etag);
+      else if (xhr.status >= 500) reject(new ConnectionError(`Upload failed (${xhr.status})`));
       else reject(new Error(etag ? `Upload failed (${xhr.status})` : "Missing ETag: expose it in the R2 CORS rule"));
     };
-    xhr.onerror = () => reject(new Error("Connection dropped"));
-    xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"));
+    xhr.onerror = () => {
+      clearTimeout(timer);
+      reject(new ConnectionError());
+    };
+    xhr.onabort = () => {
+      clearTimeout(timer);
+      reject(stalled ? new ConnectionError() : new DOMException("Aborted", "AbortError"));
+    };
     signal.addEventListener("abort", () => xhr.abort(), { once: true });
+    watch();
     xhr.send(blob);
   });
 }
