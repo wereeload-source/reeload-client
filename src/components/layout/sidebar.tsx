@@ -1,66 +1,64 @@
 "use client";
-import { Button, Drawer } from "@heroui/react";
+import { Button, Drawer, Tooltip } from "@heroui/react";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Brand } from "@/components/shared/brand";
-import { UserMenu } from "@/components/shared/user-menu";
 import type { NavGroup, NavKey } from "@/lib/nav";
-import type { Role } from "@/lib/types";
 import { useSidebar } from "./sidebar-context";
 import { SidebarNav } from "./sidebar-nav";
 
 type Props = {
-  me: { full_name: string; email: string; role: Role };
   groups: NavGroup[];
   badges?: Partial<Record<NavKey, number>>;
 };
+
+/** Folds and unfolds the sidebar. It stays on the top row either way. */
+function CollapseToggle({ collapsed, onPress }: { collapsed: boolean; onPress: () => void }) {
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <Tooltip delay={100} closeDelay={0}>
+      <Button
+        isIconOnly
+        variant="ghost"
+        onPress={onPress}
+        aria-label={label}
+        aria-expanded={!collapsed}
+        className="size-9 min-w-9 text-brand-300 hover:bg-white/10 hover:text-white"
+      >
+        <Icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
+      </Button>
+      <Tooltip.Content placement={collapsed ? "right" : "bottom"} offset={10} showArrow>
+        <Tooltip.Arrow />
+        {label}
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
 
 /**
  * The console's left menu for every office role. Desktop: a sticky navy column that folds to an
  * icon rail (remembered on the device). Phones: the same menu in a drawer opened from the header.
  */
-export function Sidebar({ me, groups, badges }: Props) {
+export function Sidebar({ groups, badges }: Props) {
   const { collapsed, toggleCollapsed, mobileOpen, setMobileOpen } = useSidebar();
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
     <>
       <aside
         aria-label="Sidebar"
-        className={`sticky top-0 hidden h-dvh flex-none flex-col gap-5 overflow-y-auto overflow-x-hidden bg-brand px-3 pb-4 pt-5 text-white transition-[width] duration-200 print:hidden md:flex ${
-          collapsed ? "w-[76px]" : "w-[264px]"
+        className={`sticky top-0 hidden h-dvh flex-none flex-col gap-5 overflow-y-auto overflow-x-hidden bg-brand px-3 pb-4 pt-5 text-white transition-[width] duration-300 ease-out motion-reduce:transition-none print:hidden md:flex ${
+          collapsed ? "w-[72px]" : "w-[264px]"
         }`}
       >
         <div className={`flex min-h-9 items-center ${collapsed ? "justify-center" : "justify-between pl-2.5"}`}>
-          <Brand markOnly={collapsed} />
           {!collapsed && (
-            <Button
-              isIconOnly
-              variant="ghost"
-              onPress={toggleCollapsed}
-              aria-label="Collapse sidebar"
-              aria-expanded
-              className="size-8 min-w-8 text-brand-300 hover:bg-white/10 hover:text-white"
-            >
-              <ToggleIcon aria-hidden className="size-4" strokeWidth={1.8} />
-            </Button>
+            <div className="fade-in duration-300 motion-safe:animate-in">
+              <Brand />
+            </div>
           )}
+          <CollapseToggle collapsed={collapsed} onPress={toggleCollapsed} />
         </div>
         <SidebarNav groups={groups} collapsed={collapsed} badges={badges} />
-        <div className="mt-auto flex flex-col gap-2">
-          {collapsed && (
-            <Button
-              isIconOnly
-              variant="ghost"
-              onPress={toggleCollapsed}
-              aria-label="Expand sidebar"
-              aria-expanded={false}
-              className="size-10 self-center text-brand-300 hover:bg-white/10 hover:text-white"
-            >
-              <ToggleIcon aria-hidden className="size-4" strokeWidth={1.8} />
-            </Button>
-          )}
-          <UserMenu me={me} variant={collapsed ? "avatar" : "card"} dark />
-        </div>
       </aside>
 
       <Drawer>

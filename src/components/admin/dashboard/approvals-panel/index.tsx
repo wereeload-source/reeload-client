@@ -19,7 +19,7 @@ export function ApprovalsPanel() {
         {(changes) =>
           changes.length ? (
             changes.map((p) => (
-              <div key={p.id} className="flex flex-col gap-2.5 rounded-[10px] border border-line p-3">
+              <div key={p.id} className="flex flex-col gap-2.5 rounded-lg border border-line p-3">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-warn">Price change</div>
                   <div className="mt-0.5 text-sm">

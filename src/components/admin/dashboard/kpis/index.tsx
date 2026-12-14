@@ -10,7 +10,7 @@ import { shootCounts } from "@/lib/jobs/shoots";
 const placeholder = (
   <Kpis>
     {[0, 1, 2, 3].map((i) => (
-      <Skeleton key={i} className="h-[112px] rounded-[14px]" />
+      <Skeleton key={i} className="h-[112px] rounded-lg" />
     ))}
   </Kpis>
 );

@@ -1,5 +1,5 @@
 "use client";
-import { Tooltip } from "@heroui/react";
+import { Focusable, Tooltip } from "@heroui/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cleanPath } from "@/lib/links";
@@ -11,7 +11,10 @@ export const isActive = (rawPath: string, href: string) => {
   return path === href || path.startsWith(href + "/");
 };
 
-/** One menu link: icon, label, optional count. In the collapsed rail only the icon shows, with a tooltip. */
+/**
+ * One menu link: icon, label, optional count. In the collapsed rail it is a square: the icon grows
+ * under the pointer, the count sits on its corner and a tooltip names it.
+ */
 function NavItem({
   k,
   active,
@@ -32,25 +35,45 @@ function NavItem({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`relative flex h-10 items-center gap-2.5 rounded-md text-sm font-medium no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus ${
-        collapsed ? "justify-center px-0" : "px-2.5"
+      className={`group relative flex h-10 items-center rounded-md text-sm font-medium no-underline outline-none transition-[background-color,color,scale] duration-200 focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none ${
+        collapsed ? "mx-auto w-12 justify-center motion-safe:active:scale-95" : "gap-2.5 px-2.5"
       } ${active ? "bg-brand-700 text-white" : "text-brand-200 hover:bg-white/10 hover:text-white"}`}
     >
-      <Icon aria-hidden className="size-[18px] flex-none" strokeWidth={1.8} />
-      <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{label}</span>
-      {!!badge && !collapsed && (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-white">{badge}</span>
+      <Icon
+        aria-hidden
+        className={`size-[18px] flex-none ${
+          collapsed
+            ? "transition-transform duration-200 ease-out motion-safe:group-hover:scale-125 motion-safe:group-focus-visible:scale-125"
+            : ""
+        }`}
+        strokeWidth={1.8}
+      />
+      <span className={collapsed ? "sr-only" : "flex-1 truncate fade-in duration-300 motion-safe:animate-in"}>{label}</span>
+      {!!badge && (
+        <span
+          className={`grid place-items-center rounded-full bg-bad font-semibold text-white ${
+            collapsed
+              ? "absolute -top-1 right-0 h-[18px] min-w-[18px] px-1 text-[10px] ring-2 ring-brand zoom-in duration-300 motion-safe:animate-in"
+              : "h-5 min-w-5 px-1.5 text-[11px]"
+          }`}
+        >
+          {badge}
+        </span>
       )}
-      {!!badge && collapsed && <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-bad" />}
     </Link>
   );
 
   if (!collapsed) return link;
   return (
-    <Tooltip delay={200} closeDelay={0}>
-      <Tooltip.Trigger className="block">{link}</Tooltip.Trigger>
-      <Tooltip.Content placement="right" offset={10}>
-        {label}
+    <Tooltip delay={100} closeDelay={0}>
+      {/* The link itself is the trigger, so it stays one stop for the keyboard. */}
+      <Focusable>{link}</Focusable>
+      <Tooltip.Content placement="right" offset={12} showArrow>
+        <Tooltip.Arrow />
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          {label}
+          {!!badge && <span className="rounded-full bg-white/20 px-1.5 text-[11px]">{badge}</span>}
+        </span>
       </Tooltip.Content>
     </Tooltip>
   );

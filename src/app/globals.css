@@ -2,7 +2,7 @@
 @import "@heroui/styles";
 
 /*
- * ReelOps design tokens, from the Figma file "Reeload Application" (Foundation page): a navy brand,
+ * Reeload design tokens, from the Figma file "Reeload Application" (Foundation page): a navy brand,
  * white and near-white surfaces, soft status colours, Inter text and Geist Mono for IDs, times and money.
  * Screens use these names only. To change the look, change a value here.
  */
@@ -86,7 +86,8 @@
   --field-border: var(--line);
   --field-border-width: 1px;
   --field-radius: 6px;
-  --radius: 0.375rem;
+  /* HeroUI and Tailwind size every corner from this: sm 4, md 6, lg 8, xl 12, 2xl 16px, as in Figma. */
+  --radius: 0.5rem;
 }
 
 @theme inline {
@@ -174,6 +175,92 @@ h3 {
   .alert-dialog__dialog {
     border-radius: 12px;
     background: var(--paper);
+  }
+  /* Menus are 8px with their rows nested at 4px; free-standing popovers are 12px. */
+  .popover {
+    border-radius: 12px;
+  }
+  .dropdown__popover,
+  .select__popover {
+    border-radius: 8px;
+  }
+  .menu-item,
+  .list-box-item,
+  .checkbox__control,
+  .kbd {
+    border-radius: 4px;
+  }
+  .alert,
+  .close-button,
+  .pagination__link,
+  .calendar__cell,
+  .calendar__nav-button,
+  .toggle-button {
+    border-radius: 6px;
+  }
+  .toggle-button-group--horizontal .toggle-button:first-child {
+    border-start-start-radius: 6px;
+    border-end-start-radius: 6px;
+  }
+  .toggle-button-group--horizontal .toggle-button:last-child {
+    border-start-end-radius: 6px;
+    border-end-end-radius: 6px;
+  }
+  .toast {
+    border-radius: 8px;
+  }
+  /* Saved views: a white pill that slides along a soft track. */
+  .tabs__list-container {
+    background: var(--sub);
+  }
+  .tabs__list-container,
+  .tabs__tab,
+  .tabs__indicator {
+    border-radius: 9999px;
+  }
+  /* Figma's tooltip: dark, with tight corners. */
+  .tooltip {
+    border-radius: 4px;
+    background: var(--ink);
+    color: #ffffff;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    word-break: normal;
+  }
+  .tooltip [data-slot="overlay-arrow"] {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  /* Dialogs as drawn: a ruled header, and the actions on a soft band along the bottom. */
+  .modal__header,
+  .alert-dialog__header {
+    margin-inline: -24px;
+    padding: 0 24px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .modal__heading,
+  .alert-dialog__heading {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+  .modal__header + .modal__body,
+  .alert-dialog__header + .alert-dialog__body {
+    margin-top: 16px;
+  }
+  .modal__footer,
+  .alert-dialog__footer {
+    margin: 20px -24px -24px;
+    padding: 16px 24px;
+    background: var(--sub);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 12px 12px;
+  }
+  /* Tables stay square inside their 8px frame. These selectors repeat HeroUI's so they can undo its rounded header. */
+  .table-root--secondary :is(th.table__column:first-child, [role="row"] > [role="presentation"]:first-of-type > .table__column),
+  .table-root--secondary :is(th.table__column:last-child, [role="row"] > [role="presentation"]:last-of-type > .table__column) {
+    border-radius: 0;
   }
   .table__column {
     background: var(--sub);
