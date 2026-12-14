@@ -7,10 +7,10 @@ export default function Loading() {
       <Skeleton className="h-8 w-56 rounded-lg" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-20 rounded-[10px]" />
+          <Skeleton key={i} className="h-20 rounded-lg" />
         ))}
       </div>
-      <Skeleton className="h-64 rounded-[10px]" />
+      <Skeleton className="h-64 rounded-lg" />
     </div>
   );
 }

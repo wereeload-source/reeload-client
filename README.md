@@ -8,7 +8,7 @@ Backend (NestJS API on Postgres): [`reeload-server`](https://github.com/wereeloa
 
 Next.js 16 (App Router, React 19, static export) · [HeroUI v3](https://heroui.com) components for every control · [Lucide](https://lucide.dev) icons · Tailwind CSS 4 · TanStack Query + Axios for server data · Zod 4 for form checks · Biome for lint and format · Vitest + Testing Library · direct-to-R2 resumable uploads.
 
-The look follows the approved UI mockups ("ReelOps – UI Mockups"): a light console on a grey page, a near-black sidebar for every office role (grouped by Overview, Work, People, Money, Admin; folds to an icon rail on desktop, opens as a drawer on phones), white cards, one red-orange accent (`#C93A06`), Space Grotesk headings, Inter text and JetBrains Mono for times, codes and money. Colours live in `src/app/globals.css` and are mapped onto HeroUI's theme tokens there.
+The look follows the approved UI mockups ("Reeload – UI Mockups"): a light console on a grey page, a near-black sidebar for every office role (grouped by Overview, Work, People, Money, Admin; folds to an icon rail on desktop, opens as a drawer on phones), white cards, one red-orange accent (`#C93A06`), Space Grotesk headings, Inter text and JetBrains Mono for times, codes and money. Colours live in `src/app/globals.css` and are mapped onto HeroUI's theme tokens there.
 
 ## Getting started
 

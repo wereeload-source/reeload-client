@@ -25,7 +25,7 @@ export function MHeader({
   return (
     <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-3 bg-brand px-4 pb-3.5 pt-[max(env(safe-area-inset-top),14px)] text-white">
       {back && (
-        <LinkButton href={back} variant="ghost" className="size-11 min-w-11 rounded-[10px] bg-brand-700 p-0 text-white" aria-label="Back">
+        <LinkButton href={back} variant="ghost" className="size-11 min-w-11 rounded-lg bg-brand-700 p-0 text-white" aria-label="Back">
           <ChevronLeft aria-hidden className="size-5" />
         </LinkButton>
       )}

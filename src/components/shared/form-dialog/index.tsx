@@ -92,7 +92,7 @@ export function FormModal({
               )}
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="tertiary" onPress={() => change(false)} isDisabled={pending}>
+              <Button variant="outline" onPress={() => change(false)} isDisabled={pending}>
                 Cancel
               </Button>
               {also && (

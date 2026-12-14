@@ -151,7 +151,7 @@ export function ShootFlow({
                 </div>
               )}
               {shoot.brief && (
-                <div className="rounded-[10px] bg-sub p-3 text-sm leading-normal whitespace-pre-line">
+                <div className="rounded-lg bg-sub p-3 text-sm leading-normal whitespace-pre-line">
                   <strong>Brief.</strong> {shoot.brief}
                 </div>
               )}
@@ -205,7 +205,7 @@ export function ShootFlow({
                 <span>Valid for 10 minutes</span>
               </div>
             </Card>
-            <div className="rounded-[10px] border border-dashed border-edge p-3 text-[13px] leading-normal text-mute2">
+            <div className="rounded-lg border border-dashed border-edge p-3 text-[13px] leading-normal text-mute2">
               No reply after 5 minutes? Call Operations. They can approve the check-in with a written reason.
             </div>
           </>
@@ -342,7 +342,7 @@ function LivePhotos({
           <Card key={p.key} className="gap-3 p-3.5">
             <div className="flex items-center gap-3.5">
               <div
-                className={`flex size-[84px] flex-none items-center justify-center rounded-[10px] ${done ? "bg-ok" : active ? "bg-brand" : "bg-[#9aa1ae]"}`}
+                className={`flex size-[84px] flex-none items-center justify-center rounded-lg ${done ? "bg-ok" : active ? "bg-brand" : "bg-[#9aa1ae]"}`}
               >
                 {done ? (
                   <CheckCircle2 aria-hidden className="size-[30px] text-white" />
@@ -362,7 +362,7 @@ function LivePhotos({
                   autoPlay
                   playsInline
                   muted
-                  className={`aspect-[3/4] w-full rounded-[10px] bg-brand object-cover ${p.key === "selfie" ? "-scale-x-100" : ""}`}
+                  className={`aspect-[3/4] w-full rounded-lg bg-brand object-cover ${p.key === "selfie" ? "-scale-x-100" : ""}`}
                 />
                 <Button fullWidth isDisabled={!ready} isPending={busy} onPress={shoot}>
                   <Camera aria-hidden className="size-4" /> {busy ? "Saving…" : "Take photo"}

@@ -27,7 +27,7 @@ export function AppShell({
     <SidebarProvider>
       <CrumbsProvider>
         <div className="flex min-h-dvh bg-bg">
-          <Sidebar me={me} groups={groups} badges={badges} />
+          <Sidebar groups={groups} badges={badges} />
           <div className="flex min-w-0 flex-1 flex-col">
             <TopHeader me={me} search={search} />
             <main

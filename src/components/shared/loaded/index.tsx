@@ -30,7 +30,7 @@ export function Loaded<T>({
           <Alert.Description>{missing ? notFound : formatErrorMessage(error)}</Alert.Description>
         </Alert.Content>
         {!missing && (
-          <Button size="sm" variant="secondary" onPress={() => void refetch()}>
+          <Button size="sm" variant="outline" onPress={() => void refetch()}>
             Try again
           </Button>
         )}

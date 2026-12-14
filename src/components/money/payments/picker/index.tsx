@@ -6,7 +6,7 @@ import { Chip } from "@/components/ui";
 type PickJob = { id: string; client: string; code: string; balance: string; paid: boolean };
 
 const pickCard =
-  "flex w-full flex-col items-stretch gap-1.5 text-left rounded-[10px] border-2 border-line bg-paper p-3.5 transition-colors data-[selected=true]:border-brand data-[selected=true]:bg-brand-tint data-[focus-visible=true]:border-brand";
+  "flex w-full flex-col items-stretch gap-1.5 text-left rounded-lg border-2 border-line bg-paper p-3.5 transition-colors data-[selected=true]:border-brand data-[selected=true]:bg-brand-tint data-[focus-visible=true]:border-brand";
 
 /** The ledger's job list (left column of the Accounts mockup). Picking one shows its payments. */
 export function JobPicker({ jobs, selected }: { jobs: PickJob[]; selected: string | null }) {

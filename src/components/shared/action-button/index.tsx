@@ -77,7 +77,7 @@ export function ActionButton({
               <AlertDialog.Heading>{confirm}</AlertDialog.Heading>
             </AlertDialog.Header>
             <AlertDialog.Footer>
-              <Button slot="close" variant="tertiary">
+              <Button slot="close" variant="outline">
                 Cancel
               </Button>
               <Button variant={danger ? "danger" : "primary"} onPress={go}>

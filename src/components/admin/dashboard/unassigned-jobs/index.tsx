@@ -24,7 +24,7 @@ export function UnassignedJobs() {
                 return (
                   <li
                     key={j.id}
-                    className={`flex items-center justify-between gap-3 rounded-[10px] border p-3 ${hot ? "border-[#f5c9c5] bg-[#fdf1f0]" : "border-line bg-sub"}`}
+                    className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${hot ? "border-[#f5c9c5] bg-[#fdf1f0]" : "border-line bg-sub"}`}
                   >
                     <div>
                       <div className="text-sm font-semibold">{j.client_name}</div>

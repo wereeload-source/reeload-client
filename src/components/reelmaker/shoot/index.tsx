@@ -35,7 +35,7 @@ export function ShootScreen() {
                   <div className="font-mono text-[13px]">{when}</div>
                   <div className="text-sm text-mute2">{place}</div>
                   {s.brief && (
-                    <div className="rounded-[10px] bg-sub p-3 text-sm">
+                    <div className="rounded-lg bg-sub p-3 text-sm">
                       <strong>Brief.</strong> {s.brief}
                     </div>
                   )}

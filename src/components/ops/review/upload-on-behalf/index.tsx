@@ -161,7 +161,7 @@ export function UploadOnBehalf({ row, onClose }: { row: ReviewRow; onClose: () =
             </Callout>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="tertiary" onPress={leave}>
+            <Button variant="outline" onPress={leave}>
               Close
             </Button>
             <Button isDisabled={queue.busy || !queue.items.some((i) => i.state === "done")} onPress={leave}>
