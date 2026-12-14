@@ -1,5 +1,6 @@
 "use client";
 import {
+  Button,
   Checkbox,
   ComboBox,
   Description,
@@ -14,6 +15,8 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 type Common = { name: string; label: string; description?: string; isRequired?: boolean; className?: string; error?: string };
 
@@ -56,10 +59,13 @@ export function TextInput({
   step?: number | string;
 }) {
   const input = { placeholder, inputMode, autoComplete, minLength, maxLength, min, max, step };
+  // A password field gets an eye button that shows what was typed.
+  const secret = type === "password";
+  const [shown, setShown] = useState(false);
   return (
     <TextField
       name={name}
-      type={type}
+      type={secret && shown ? "text" : type}
       isRequired={isRequired}
       isInvalid={!!error}
       defaultValue={defaultValue}
@@ -68,10 +74,25 @@ export function TextInput({
       className={className ?? "w-full"}
     >
       <Label>{label}</Label>
-      {prefix ? (
+      {prefix || secret ? (
         <InputGroup>
-          <InputGroup.Prefix className="text-mute">{prefix}</InputGroup.Prefix>
+          {prefix && <InputGroup.Prefix className="text-mute">{prefix}</InputGroup.Prefix>}
           <InputGroup.Input {...input} className={`w-full min-w-0 ${inputClassName ?? ""}`} />
+          {secret && (
+            <InputGroup.Suffix className="border-0 px-1">
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={shown ? "Hide password" : "Show password"}
+                aria-pressed={shown}
+                onPress={() => setShown((s) => !s)}
+                className="size-8 min-w-8 text-mute hover:text-ink"
+              >
+                {shown ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+              </Button>
+            </InputGroup.Suffix>
+          )}
         </InputGroup>
       ) : (
         <Input {...input} className={inputClassName} />
