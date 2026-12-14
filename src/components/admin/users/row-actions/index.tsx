@@ -32,7 +32,7 @@ export function ResetPassword({ id, name }: { id: string; name: string }) {
       variant="ghost"
       size="sm"
       title={`Reset ${name}'s password`}
-      description="They are signed out on every device and must use the new password."
+      description="They are signed out on every device, and must choose their own password at the next sign-in."
       submitLabel="Set password"
       success="Password changed"
       onSubmit={(form) => {
