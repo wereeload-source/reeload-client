@@ -1,31 +1,14 @@
 "use client";
-import { Alert, Button, Card, Form } from "@heroui/react";
+import { Alert, Button, Card } from "@heroui/react";
 import { useState } from "react";
-import { TextInput } from "@/components/shared/fields";
-import { useChangePassword } from "@/hooks/auth/account/use-change-password";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { useSignOut } from "@/hooks/auth/session/use-sign-out";
-import { formatErrorMessage } from "@/lib/errors";
 import { type Profile, ROLE_LABEL } from "@/lib/types";
-import { changePasswordSchema } from "@/lib/validations/auth";
 
 /** The signed-in person's details and a password change (which signs them out everywhere). */
 export function AccountDetails({ me }: { me: Profile }) {
-  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const change = useChangePassword();
   const signOut = useSignOut();
-
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const parsed = changePasswordSchema.safeParse({ current: f.get("current"), next: f.get("next"), again: f.get("again") });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check the form and try again.");
-    setError(null);
-    change.mutate(
-      { current_password: parsed.data.current, new_password: parsed.data.next },
-      { onSuccess: () => setDone(true), onError: (err) => setError(formatErrorMessage(err)) },
-    );
-  }
 
   return (
     <div className="flex flex-wrap items-start gap-5">
@@ -61,30 +44,7 @@ export function AccountDetails({ me }: { me: Profile }) {
             </Button>
           </>
         ) : (
-          <Form onSubmit={submit} className="flex flex-col gap-3.5">
-            <TextInput name="current" label="Current password" type="password" autoComplete="current-password" isRequired />
-            <TextInput
-              name="next"
-              label="New password"
-              type="password"
-              autoComplete="new-password"
-              isRequired
-              minLength={8}
-              description="At least 8 characters."
-            />
-            <TextInput name="again" label="New password again" type="password" autoComplete="new-password" isRequired minLength={8} />
-            {error && (
-              <Alert status="danger">
-                <Alert.Indicator />
-                <Alert.Content>
-                  <Alert.Description>{error}</Alert.Description>
-                </Alert.Content>
-              </Alert>
-            )}
-            <Button type="submit" isPending={change.isPending} className="self-start">
-              Change password
-            </Button>
-          </Form>
+          <ChangePasswordForm onDone={() => setDone(true)} />
         )}
       </Card>
     </div>

@@ -18,14 +18,13 @@ export function NewUser() {
       trigger="New user"
       icon={UserPlus}
       title="New user"
-      description="Give them a temporary password and ask them to change it after signing in."
+      description="They sign in with Reeload@123 and must choose their own password before anything else."
       submitLabel="Create user"
       success="User created"
       onSubmit={(form) => {
         const parsed = createUserSchema.safeParse(Object.fromEntries(form));
         if (!parsed.success) throw new Error(issueMessage(parsed.error));
         const { phone, kind, base_city, ...user } = parsed.data;
-        // Passwords are sent as typed (no trimming) and hashed by the API; they are never stored here.
         return create.mutateAsync({ ...user, phone: phone || null, ...(user.role === "reelmaker" ? { kind, base_city } : {}) });
       }}
     >
@@ -33,16 +32,6 @@ export function NewUser() {
         <TextInput name="full_name" label="Full name" isRequired maxLength={120} />
         <TextInput name="phone" label="Phone" type="tel" inputMode="tel" maxLength={20} />
         <TextInput name="email" label="Email" type="email" isRequired className="col-span-2" />
-        <TextInput
-          name="password"
-          label="Temporary password"
-          type="text"
-          isRequired
-          minLength={8}
-          autoComplete="off"
-          className="col-span-2"
-          description="At least 8 characters."
-        />
         <SelectInput name="role" label="Role" options={ROLE_OPTIONS} value={role} onChange={(v) => setRole(v as Role)} isRequired />
         {role === "reelmaker" && (
           <>

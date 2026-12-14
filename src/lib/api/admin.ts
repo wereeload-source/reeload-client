@@ -6,7 +6,6 @@ export interface CreateUserInput {
   full_name: string;
   email: string;
   phone: string | null;
-  password: string;
   role: Role;
   kind?: string;
   base_city?: string;

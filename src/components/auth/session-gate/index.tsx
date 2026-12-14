@@ -2,6 +2,7 @@
 import { Spinner } from "@heroui/react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
+import { SetPassword } from "@/components/auth/set-password";
 import { useCurrentUser } from "@/hooks/auth/session/use-current-user";
 import { ClientApiError } from "@/lib/api/client";
 import { cleanPath } from "@/lib/links";
@@ -59,5 +60,6 @@ export function SessionGate({ area, children }: { area: "office" | "reelmaker"; 
     );
   }
   if (!me || away) return <FullPageSpinner />;
+  if (me.must_reset) return <SetPassword name={me.full_name} />;
   return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
 }

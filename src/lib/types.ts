@@ -29,6 +29,8 @@ export interface Profile {
   email: string;
   role: Role;
   active: boolean;
+  /** Signed in with a password somebody else chose: they must set their own first. */
+  must_reset?: boolean;
 }
 
 export interface UserRow extends Profile {
