@@ -1,41 +1,58 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useMe } from "@/components/auth/session-gate";
-import { DateJump } from "@/components/shared/date-jump";
+import { FilterSelect } from "@/components/shared/filter-select";
 import { Loaded } from "@/components/shared/loaded";
 import { PageBar } from "@/components/shared/page-bar";
 import { SalesCountsTable } from "@/components/shared/sales-counts-table";
+import { SearchBox } from "@/components/shared/search-box";
 import { Panel } from "@/components/ui";
 import { useContacts } from "@/hooks/sales/contacts/use-contacts";
-import { istDate, longDay } from "@/lib/format";
-import { dateParam } from "@/lib/url-state";
-import { CallKpis } from "./call-kpis";
+import { fullDate, istDate } from "@/lib/format";
+import { CONTACT_RANGE_IDS, CONTACT_RANGES, contactDays } from "@/lib/sales/contact-range";
+import { type ContactOutcome, OUTCOME_LABEL } from "@/lib/types";
+import { choiceParam, textParam } from "@/lib/url-state";
+import { AddConversation } from "./add-conversation";
+import { CallStats } from "./call-stats";
 import { CallsTable } from "./calls-table";
-import { LogCall } from "./log-call";
 
-/** The sales call log for one day (?date=). */
+const OUTCOMES = ["all", ...(Object.keys(OUTCOME_LABEL) as ContactOutcome[])] as const;
+
+/** The sales call log. Search, outcome and days live in the address; the API does the filtering. */
 export function ContactsScreen() {
   const me = useMe();
-  const date = dateParam(useSearchParams().get("date"), istDate());
-  const contacts = useContacts({ date });
+  const sp = useSearchParams();
+  const q = textParam(sp.get("q"));
+  const outcome = choiceParam(sp.get("outcome"), OUTCOMES, "all");
+  const range = choiceParam(sp.get("range"), CONTACT_RANGE_IDS, "today");
+  const contacts = useContacts({ ...contactDays(range, istDate()), q: q || undefined, outcome: outcome === "all" ? undefined : outcome });
   const admin = me.role === "admin";
 
   return (
     <>
-      <PageBar title="Contact log" note="Every call, approved or not, so the day's numbers add up.">
-        <LogCall />
+      <PageBar title="Contact log" subtitle={`Every client conversation you log · ${fullDate(new Date().toISOString())}`}>
+        <AddConversation />
       </PageBar>
-      <DateJump action="/contacts" name="date" label="Day" type="date" value={date} after={longDay(`${date}T12:00:00+05:30`)} />
       <Loaded query={contacts}>
         {(data) => (
           <>
-            <CallKpis rows={data.items} />
+            <CallStats today={data.today} yesterday={data.yesterday} />
             {admin && data.counts.length > 1 && (
               <Panel title="By salesperson">
                 <SalesCountsTable label="Calls by salesperson" counts={data.counts} followUps />
               </Panel>
             )}
-            <CallsTable rows={data.items} showBy={admin} />
+            <div className="flex flex-wrap items-center gap-2">
+              <SearchBox placeholder="Search by client or phone" value={q} />
+              <FilterSelect
+                label="Outcome"
+                param="outcome"
+                value={outcome}
+                options={OUTCOMES.map((o) => ({ id: o, label: o === "all" ? "All" : OUTCOME_LABEL[o] }))}
+              />
+              <FilterSelect label="Date" param="range" value={range} options={[...CONTACT_RANGES]} />
+            </div>
+            <CallsTable rows={data.items} showDay={range === "week" || range === "month"} showBy={admin} />
           </>
         )}
       </Loaded>

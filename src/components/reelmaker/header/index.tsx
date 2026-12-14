@@ -23,20 +23,20 @@ export function MHeader({
   me?: { full_name: string; email: string; role: Role };
 }) {
   return (
-    <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-3 bg-side px-4 pb-3.5 pt-[max(env(safe-area-inset-top),14px)] text-white">
+    <header className="sticky top-0 z-20 flex min-h-16 flex-none items-center gap-3 bg-brand px-4 pb-3.5 pt-[max(env(safe-area-inset-top),14px)] text-white">
       {back && (
-        <LinkButton href={back} variant="ghost" className="size-11 min-w-11 rounded-[10px] bg-side2 p-0 text-white" aria-label="Back">
+        <LinkButton href={back} variant="ghost" className="size-11 min-w-11 rounded-[10px] bg-brand-700 p-0 text-white" aria-label="Back">
           <ChevronLeft aria-hidden className="size-5" />
         </LinkButton>
       )}
       <div className="min-w-0 flex-1">
         <div className="truncate font-display text-[19px] font-bold leading-tight">{title}</div>
-        {subtitle && <div className="mt-0.5 truncate text-xs text-sidemute2">{subtitle}</div>}
+        {subtitle && <div className="mt-0.5 truncate text-xs text-brand-300">{subtitle}</div>}
       </div>
       {step && (
         <div role="img" aria-label={`Step ${step} of 3`} className="flex gap-1.5">
           {[1, 2, 3].map((n) => (
-            <span key={n} className={`h-1.5 w-[22px] rounded-sm ${n < step ? "bg-ok" : n === step ? "bg-rec" : "bg-side2"}`} />
+            <span key={n} className={`h-1.5 w-[22px] rounded-sm ${n < step ? "bg-ok" : n === step ? "bg-brand-300" : "bg-brand-700"}`} />
           ))}
         </div>
       )}

@@ -4,8 +4,9 @@ import { Empty } from "@/components/ui";
 export type Column = { label: React.ReactNode; align?: "start" | "end"; hidden?: boolean };
 
 /**
- * HeroUI Table as the mockup draws it: uppercase grey headers, thin row lines, sideways scroll
- * inside the card on narrow screens. The first column is the row header for screen readers.
+ * HeroUI Table as the design draws it: uppercase grey headers, thin row lines, sideways scroll on
+ * narrow screens. `framed` gives a list that is not inside a card its own border.
+ * The first column is the row header for screen readers.
  */
 export function DataTable({
   label,
@@ -14,6 +15,7 @@ export function DataTable({
   minWidth = 520,
   empty,
   isEmpty,
+  framed,
 }: {
   label: string;
   columns: Column[];
@@ -21,10 +23,17 @@ export function DataTable({
   minWidth?: number;
   empty?: React.ReactNode;
   isEmpty?: boolean;
+  framed?: boolean;
 }) {
-  if (isEmpty) return <Empty>{empty ?? "Nothing here yet."}</Empty>;
+  const frame = framed ? "overflow-hidden rounded-lg border border-line bg-paper" : "";
+  if (isEmpty)
+    return (
+      <div className={frame}>
+        <Empty>{empty ?? "Nothing here yet."}</Empty>
+      </div>
+    );
   return (
-    <Table variant="secondary" className="bg-transparent p-0">
+    <Table variant="secondary" className={`bg-transparent p-0 ${frame}`}>
       <Table.ScrollContainer>
         <Table.Content aria-label={label} style={{ minWidth }}>
           <Table.Header>

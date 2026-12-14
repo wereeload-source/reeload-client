@@ -50,8 +50,8 @@ export function ShareFiles({ data }: { data: PublicShare }) {
             <h2 className="m-0 text-[17px] font-semibold">Edited reels</h2>
             {edited.map((f) => (
               <Card key={f.url} className="gap-0 overflow-hidden p-0">
-                <div className="flex h-[150px] items-center justify-center bg-side">
-                  <div className="flex size-[52px] items-center justify-center rounded-full bg-rec">
+                <div className="flex h-[150px] items-center justify-center bg-brand">
+                  <div className="flex size-[52px] items-center justify-center rounded-full bg-brand-700">
                     <Play aria-hidden className="size-[22px] fill-white text-white" />
                   </div>
                 </div>

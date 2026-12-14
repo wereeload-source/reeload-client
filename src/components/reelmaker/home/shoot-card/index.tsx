@@ -43,7 +43,7 @@ export function HoursCard({ total }: { total: number }) {
         <div className="text-[13px] text-mute">My hours this month</div>
         <div className="font-display text-[26px] font-bold">{total} h</div>
       </div>
-      <LinkButton href="/m/hours" variant="ghost" className="font-semibold text-rec">
+      <LinkButton href="/m/hours" variant="ghost" className="font-semibold text-brand">
         Details
       </LinkButton>
     </Card>

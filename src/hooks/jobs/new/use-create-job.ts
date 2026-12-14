@@ -8,6 +8,7 @@ export function useCreateJob() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createJob,
-    onSuccess: () => invalidate(queryClient, queryKeys.jobs.lists(), queryKeys.dashboard.all),
+    onSuccess: () =>
+      invalidate(queryClient, queryKeys.jobs.lists(), queryKeys.dashboard.all, queryKeys.clients.all, queryKeys.contacts.all),
   });
 }

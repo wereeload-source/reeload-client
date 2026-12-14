@@ -10,12 +10,25 @@ const rupees = (empty: string) =>
 const amount = rupees("Enter the amount in rupees").pipe(z.number().positive("Enter an amount above zero"));
 const method = z.enum(["upi", "bank_transfer", "cash"]).catch("upi");
 
-export const advanceSchema = z.object({ amount, method, reference: z.string().trim().max(120) });
+export const advanceSchema = z
+  .object({ amount, method, reference: z.string().trim().max(120), paid_on: z.string().min(1, "Pick the day it was paid") })
+  .refine((v) => v.method === "cash" || v.reference, { path: ["reference"], message: "Enter the UTR or bank reference" });
 
-export const priceChangeSchema = z.object({
-  delta: rupees("Enter the change in rupees, for example -500").pipe(z.number().refine((n) => n !== 0, "Enter a change other than zero")),
-  reason: z.string().trim().min(3, "Give a reason").max(300),
-});
+/** The new agreed amount is typed; the API is sent the difference from the current one. */
+export const priceChangeSchema = (current: number) =>
+  z
+    .object({ amount, reason: z.string().trim().min(3, "Give a reason").max(300) })
+    .refine((v) => v.amount !== current, { path: ["amount"], message: "Enter an amount different from the current one" })
+    .transform((v) => ({ delta: v.amount - current, reason: v.reason }));
+
+export const rescheduleSchema = z
+  .object({
+    date: z.string().min(1, "Pick the new shoot date"),
+    start: z.string().min(1, "Pick a start time"),
+    end: z.string().min(1, "Pick an end time"),
+    reason: z.string().trim().min(3, "Give a reason").max(300),
+  })
+  .refine((v) => v.end > v.start, { path: ["end"], message: "End time must be after the start time" });
 
 export const extraTimeSchema = z.object({
   minutes: z

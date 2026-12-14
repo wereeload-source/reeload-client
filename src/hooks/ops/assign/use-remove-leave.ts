@@ -8,6 +8,6 @@ export function useRemoveLeave() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: removeLeave,
-    onSuccess: () => invalidate(queryClient, queryKeys.assign.leave()),
+    onSuccess: () => invalidate(queryClient, queryKeys.assign.all, queryKeys.jobs.all),
   });
 }

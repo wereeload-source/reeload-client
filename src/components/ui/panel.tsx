@@ -1,7 +1,7 @@
 import { Card } from "@heroui/react";
 import type { LucideIcon } from "lucide-react";
 
-/** A white card with a Space Grotesk title and an optional link or note on the right. */
+/** A card section: a title, an optional note or link on the right, then the content. */
 export function Panel({
   title,
   icon: Icon,
@@ -16,14 +16,14 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <Card className={`min-w-0 gap-3 px-[22px] py-5 ${className}`}>
+    <Card className={`min-w-0 gap-3 p-5 ${className}`}>
       {title && (
-        <Card.Header className="flex-row items-baseline justify-between gap-3">
-          <Card.Title className="flex items-center gap-2 font-display text-lg font-semibold leading-tight">
+        <Card.Header className="flex-row items-center justify-between gap-3">
+          <Card.Title className="flex items-center gap-2 text-base font-semibold leading-6">
             {Icon && <Icon aria-hidden className="size-[18px] text-mute" />}
             {title}
           </Card.Title>
-          {aside && <div className="text-[13px] font-semibold text-mute">{aside}</div>}
+          {aside && <div className="text-xs text-mute">{aside}</div>}
         </Card.Header>
       )}
       <Card.Content className="min-w-0 gap-3">{children}</Card.Content>
@@ -44,9 +44,9 @@ export function DetailCard({
   size?: "md" | "lg";
 }) {
   return (
-    <Card className={`gap-4 ${size === "lg" ? "px-6 py-[22px]" : "p-[22px]"}`}>
+    <Card className="gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className={`m-0 font-semibold ${size === "lg" ? "text-[22px]" : "text-lg"}`}>{title}</h2>
+        <h2 className={`m-0 font-semibold ${size === "lg" ? "text-xl" : "text-base"}`}>{title}</h2>
         {aside}
       </div>
       {children}

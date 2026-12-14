@@ -1,4 +1,14 @@
-import type { AssignQueue, CheckinPending, ExtraTimeRow, HoursRow, LeaveRow, Reelmaker, ReviewRow } from "@/lib/types";
+import type {
+  AssignQueue,
+  CalendarBoard,
+  CheckinPending,
+  ExtraTimeRow,
+  HoursDetail,
+  HoursRow,
+  LeaveList,
+  Reelmaker,
+  ReviewList,
+} from "@/lib/types";
 import { endpoints } from "./endpoints";
 import { del, get, type Params, post } from "./helpers";
 
@@ -16,12 +26,14 @@ export interface HoursMonth {
   items: HoursRow[];
 }
 
-export const getAssignQueue = () => get<AssignQueue>(endpoints.assign.queue);
-export const getLeave = () => get<LeaveRow[]>(endpoints.assign.leave);
+export const getAssignQueue = (params?: Params) => get<AssignQueue>(endpoints.assign.queue, params);
+export const getLeave = (params?: Params) => get<LeaveList>(endpoints.assign.leave, params);
+export const getCalendarBoard = (params: Params) => get<CalendarBoard>(endpoints.calendarBoard, params);
+export const getHoursDetail = (reelmakerId: string, params: Params) => get<HoursDetail>(endpoints.hoursFor(reelmakerId), params);
 export const addLeave = (input: LeaveInput) => post(endpoints.assign.leave, input);
 export const removeLeave = (leaveId: string) => del(endpoints.assign.leaveById(leaveId));
 export const getReelmakers = (params?: Params) => get<Reelmaker[]>(endpoints.reelmakers, params);
-export const getReview = () => get<ReviewRow[]>(endpoints.review.base);
+export const getReview = (params?: Params) => get<ReviewList>(endpoints.review.base, params);
 export const getPendingCheckins = () => get<CheckinPending[]>(endpoints.review.checkinsPending);
 export const getExtraTime = (params: Params) => get<ExtraTimeRow[]>(endpoints.extraTime.base, params);
 export const decideExtraTime = (extraId: string, decision: ExtraTimeDecision) => post(endpoints.extraTime.decision(extraId), decision);

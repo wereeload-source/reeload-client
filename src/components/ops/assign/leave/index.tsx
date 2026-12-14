@@ -1,5 +1,5 @@
 "use client";
-import { CalendarOff, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/shared/action-button";
 import { SelectInput, TextInput } from "@/components/shared/fields";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -8,13 +8,12 @@ import { useRemoveLeave } from "@/hooks/ops/assign/use-remove-leave";
 import { leaveWindow } from "@/lib/ops/leave";
 import type { Reelmaker } from "@/lib/types";
 
-export function AddLeave({ reelmakers }: { reelmakers: Reelmaker[] }) {
+export function AddLeave({ reelmakers, reelmakerId }: { reelmakers: Reelmaker[]; reelmakerId?: string }) {
   const add = useAddLeave();
   return (
     <FormDialog
       trigger="Add leave"
-      icon={CalendarOff}
-      variant="secondary"
+      icon={Plus}
       title="Add leave"
       description="Refused if the reelmaker already has a shoot in that time."
       success="Leave added"
@@ -29,13 +28,14 @@ export function AddLeave({ reelmakers }: { reelmakers: Reelmaker[] }) {
         name="reelmaker_id"
         label="Reelmaker"
         isRequired
+        defaultValue={reelmakerId}
         options={reelmakers.filter((r) => r.active).map((r) => ({ id: r.id, label: r.full_name }))}
       />
       <div className="grid grid-cols-2 gap-3">
         <TextInput name="from" label="First day" type="date" isRequired />
         <TextInput name="to" label="Last day" type="date" />
       </div>
-      <TextInput name="note" label="Note" maxLength={200} />
+      <TextInput name="note" label="Reason" maxLength={200} />
     </FormDialog>
   );
 }

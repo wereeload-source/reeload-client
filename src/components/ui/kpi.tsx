@@ -14,10 +14,10 @@ export function Kpi({
   tone?: Tone;
 }) {
   return (
-    <Card className="gap-2 px-5 py-[18px]">
-      <div className="text-[13px] font-medium text-mute">{label}</div>
-      <div className="font-display text-[34px] font-bold leading-none tracking-tight whitespace-nowrap">{value}</div>
-      {note && <div className={`text-[13px] font-medium ${TONE_TEXT[tone]}`}>{note}</div>}
+    <Card className="gap-1.5 p-4">
+      <div className="text-xs font-medium text-mute">{label}</div>
+      <div className="font-mono text-2xl font-medium leading-8 tracking-tight whitespace-nowrap">{value}</div>
+      {note && <div className={`text-xs ${TONE_TEXT[tone]}`}>{note}</div>}
     </Card>
   );
 }
@@ -25,7 +25,7 @@ export function Kpi({
 /** A responsive row of KPI cards. */
 export function Kpis({ children }: { children: React.ReactNode }) {
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+    <section aria-label="Key numbers" className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
       {children}
     </section>
   );

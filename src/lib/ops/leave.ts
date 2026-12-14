@@ -10,3 +10,6 @@ export function leaveWindow(firstDay: string, lastDay: string): { from: string; 
   if (!from || !end) return null;
   return { from, to: new Date(new Date(`${end}T00:00:00+05:30`).getTime() + 86_400_000).toISOString() };
 }
+
+/** A leave's end is exclusive, so its last day is the moment just before. */
+export const lastLeaveDay = (endsAt: string) => new Date(Date.parse(endsAt) - 1).toISOString();

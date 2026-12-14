@@ -344,7 +344,7 @@ function LivePhotos({
           <Card key={p.key} className="gap-3 p-3.5">
             <div className="flex items-center gap-3.5">
               <div
-                className={`flex size-[84px] flex-none items-center justify-center rounded-[10px] ${done ? "bg-ok" : active ? "bg-rec" : "bg-[#9aa1ae]"}`}
+                className={`flex size-[84px] flex-none items-center justify-center rounded-[10px] ${done ? "bg-ok" : active ? "bg-brand" : "bg-[#9aa1ae]"}`}
               >
                 {done ? (
                   <CheckCircle2 aria-hidden className="size-[30px] text-white" />
@@ -364,7 +364,7 @@ function LivePhotos({
                   autoPlay
                   playsInline
                   muted
-                  className={`aspect-[3/4] w-full rounded-[10px] bg-side object-cover ${p.key === "selfie" ? "-scale-x-100" : ""}`}
+                  className={`aspect-[3/4] w-full rounded-[10px] bg-brand object-cover ${p.key === "selfie" ? "-scale-x-100" : ""}`}
                 />
                 <Button fullWidth isDisabled={!ready} isPending={busy} onPress={shoot}>
                   <Camera aria-hidden className="size-4" /> {busy ? "Saving…" : "Take photo"}

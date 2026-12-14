@@ -6,6 +6,10 @@ const q = (id: string) => encodeURIComponent(id);
 
 export const jobHref = (id: string) => `/jobs/view?id=${q(id)}`;
 export const shootHref = (id: string) => `/m/shoot?id=${q(id)}`;
+export const reelmakerHref = (id: string) => `/team/view?id=${q(id)}`;
+export const clientHref = (id: string) => `/clients/view?id=${q(id)}`;
+export const newJobHref = (clientId: string) => `/jobs/new?client=${q(clientId)}`;
+export const editJobHref = (jobId: string) => `/jobs/edit?id=${q(jobId)}`;
 export const receiptHref = (id: string) => `/payments/receipt?id=${q(id)}`;
 
 /** Notices saved before the static app used the old /m/shoots/<id> and /jobs/<id> shapes. */

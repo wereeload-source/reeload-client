@@ -16,7 +16,7 @@ export function CheckinsPanel({ checkins }: { checkins: CheckinPending[] }) {
       >
         {checkins.map((c) => (
           <Row key={c.checkin_id} href={jobHref(c.job_id)}>
-            <Cell className="font-mono text-[13px] font-medium text-rec">{c.code}</Cell>
+            <Cell className="font-mono text-[13px] font-medium text-brand">{c.code}</Cell>
             <Cell>
               <TwoLine title={c.reelmaker} sub={`${c.city} · ${c.otp_sends} ${c.otp_sends === 1 ? "code" : "codes"} sent`} />
             </Cell>
