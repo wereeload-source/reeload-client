@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useCrumb } from "@/components/layout/breadcrumbs";
-import { AddLeave, RemoveLeave } from "@/components/ops/assign/leave";
+import { AddLeave, LeaveMenu } from "@/components/ops/assign/leave";
 import { Cell, DataTable, Row } from "@/components/shared/data-table";
 import { Loaded } from "@/components/shared/loaded";
 import { PageBar } from "@/components/shared/page-bar";
@@ -50,7 +50,7 @@ export function AvailabilityScreen() {
               { label: "To" },
               { label: "Reason" },
               { label: "Added by" },
-              { label: "Remove", hidden: true, align: "end" },
+              { label: "Actions", hidden: true, align: "end" },
             ]}
           >
             {items.map((l) => (
@@ -63,7 +63,7 @@ export function AvailabilityScreen() {
                 <Cell>{l.note || <span className="text-mute">—</span>}</Cell>
                 <Cell className="text-mute2">{l.added_by_name ?? "—"}</Cell>
                 <Cell className="text-right">
-                  <RemoveLeave id={l.id} />
+                  <LeaveMenu id={l.id} name={l.full_name} />
                 </Cell>
               </Row>
             ))}

@@ -1,10 +1,32 @@
-import { timeRange } from "@/lib/format";
-import type { Candidate } from "@/lib/types";
+import { leftNote } from "@/lib/jobs/release";
+import type { Candidate, LastRelease } from "@/lib/types";
 
-/** Why someone is not offered for a shoot: "Ravi (booked 9:00 AM – 1:00 PM)" or "Meera (on leave)". */
-export function busyNote(c: Pick<Candidate, "full_name" | "availability" | "busy_from" | "busy_to">): string {
-  if (c.availability === "leave") return `${c.full_name} (on leave)`;
-  if (!c.busy_from || !c.busy_to) return `${c.full_name} (booked)`;
-  const minutes = Math.round((Date.parse(c.busy_to) - Date.parse(c.busy_from)) / 60_000);
-  return `${c.full_name} (booked ${timeRange(c.busy_from, minutes)})`;
+/** Why someone is named under the free list rather than just counted. */
+export function namedReason(c: Candidate, last?: LastRelease | null): "declined" | "dropped" | "moved" | null {
+  if (c.left_this_job) return c.left_this_job;
+  const movedAway = last?.reason?.startsWith("Rescheduled") && last.reelmaker === c.full_name;
+  return movedAway && c.availability !== "free" ? "moved" : null;
+}
+
+/**
+ * The people a shoot can be offered to, and one line about everyone else: whoever said no to this job
+ * is named, the booked and the absent are only counted.
+ */
+export function splitCandidates(all: Candidate[], last?: LastRelease | null) {
+  const free: Candidate[] = [];
+  const named: string[] = [];
+  let others = 0;
+  for (const c of all) {
+    const why = namedReason(c, last);
+    if (why) named.push(leftNote(c.full_name, why));
+    else if (c.availability === "free") free.push(c);
+    else others += 1;
+  }
+  const rest = others === 1 ? "1 reelmaker who is booked or on leave" : `${others} reelmakers who are booked or on leave`;
+  const note = named.length
+    ? `Not listed: ${named.join(", ")}${others ? " and reelmakers who are booked or on leave" : ""}.`
+    : others
+      ? `Not listed: ${rest}.`
+      : null;
+  return { free, note };
 }

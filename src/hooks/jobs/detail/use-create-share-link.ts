@@ -8,6 +8,7 @@ export function useCreateShareLink() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ jobId, includeRaw }: { jobId: string; includeRaw: boolean }) => createShareLink(jobId, includeRaw),
-    onSuccess: (_data, variables) => invalidate(queryClient, queryKeys.jobs.shareLinks(variables.jobId)),
+    // The first link also moves a paid job to Delivered, so the job and its activity reload too.
+    onSuccess: () => invalidate(queryClient, queryKeys.jobs.all, queryKeys.dashboard.all),
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 import { Badge, Button, Popover, Spinner } from "@heroui/react";
-import { Bell, CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
+import { Bell, CircleCheck, CircleX, Clock, IndianRupee, Info, TriangleAlert, Upload, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMarkAllNoticesRead } from "@/hooks/shared/notifications/use-mark-all-notices-read";
@@ -10,7 +10,7 @@ import { useUnreadCount } from "@/hooks/shared/notifications/use-unread-count";
 import { formatErrorMessage } from "@/lib/errors";
 import { timeAgo } from "@/lib/format";
 import { appLink } from "@/lib/links";
-import { noticeTone } from "@/lib/notices";
+import { noticeTone, noticeTopic } from "@/lib/notices";
 import type { Notifications } from "@/lib/types";
 
 const TONE = {
@@ -19,8 +19,9 @@ const TONE = {
   bad: { icon: CircleX, color: "text-bad" },
   info: { icon: Info, color: "text-brand-700" },
 };
+const TOPIC = { people: UserPlus, late: Clock, money: IndianRupee, files: Upload };
 
-/** The bell in the header: unread count, the latest notices, and "Mark all read". */
+/** The bell in the header: unread count, the latest notices, and "Mark all as read". */
 export function NoticeBell({ dark }: { dark?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -52,13 +53,13 @@ export function NoticeBell({ dark }: { dark?: boolean }) {
           </Badge>
         )}
       </Badge.Anchor>
-      <Popover.Content placement="bottom end" className="w-[340px] max-w-[calc(100vw-24px)]">
+      <Popover.Content placement="bottom end" className="w-[360px] max-w-[calc(100vw-24px)]">
         <Popover.Dialog className="flex flex-col p-0">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <Popover.Heading className="text-sm font-semibold">Notices</Popover.Heading>
             {unread > 0 && (
               <Button size="sm" variant="ghost" onPress={() => markAll.mutate()}>
-                Mark all read
+                Mark all as read
               </Button>
             )}
           </div>
@@ -71,9 +72,11 @@ export function NoticeBell({ dark }: { dark?: boolean }) {
           ) : items.length === 0 ? (
             <p className="m-0 py-4 text-center text-[13px] text-mute">No notices yet.</p>
           ) : (
-            <ul className="m-0 flex max-h-80 list-none flex-col overflow-y-auto p-0">
+            <ul className="m-0 flex max-h-[min(28rem,70vh)] list-none flex-col overflow-y-auto p-0">
               {items.map((n) => {
-                const { icon: Icon, color } = TONE[noticeTone(n.title)];
+                const { icon, color } = TONE[noticeTone(n.title)];
+                const topic = noticeTopic(n.title);
+                const Icon = topic ? TOPIC[topic] : icon;
                 return (
                   <li key={n.id} className="border-b border-line last:border-b-0">
                     <Button

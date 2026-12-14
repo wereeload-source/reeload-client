@@ -63,6 +63,7 @@ export const endpoints = {
     proof: "/uploads/proof",
     signPart: (uploadId: string) => `/uploads/${id(uploadId)}/sign-part`,
     complete: (uploadId: string) => `/uploads/${id(uploadId)}/complete`,
+    abort: (uploadId: string) => `/uploads/${id(uploadId)}/abort`,
     download: (uploadId: string) => `/uploads/${id(uploadId)}/download`,
   },
   shareLinks: { revoke: (linkId: string) => `/share-links/${id(linkId)}/revoke` },

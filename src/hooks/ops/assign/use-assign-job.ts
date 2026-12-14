@@ -19,5 +19,7 @@ export function useAssignJob() {
       reason?: string | null;
     }) => assignJob(jobId, reelmakerId, replace, reason),
     onSuccess: () => invalidate(queryClient, queryKeys.assign.all, queryKeys.jobs.all, queryKeys.dashboard.all),
+    // Someone may have been booked a moment ago: fetch who is free again.
+    onError: (_error, { jobId }) => invalidate(queryClient, queryKeys.jobs.candidates(jobId), queryKeys.assign.all),
   });
 }

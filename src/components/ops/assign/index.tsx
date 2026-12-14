@@ -1,6 +1,8 @@
 "use client";
+import { CalendarCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCrumb } from "@/components/layout/breadcrumbs";
+import { EmptyState } from "@/components/shared/empty-state";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { Loaded } from "@/components/shared/loaded";
 import { PageBar } from "@/components/shared/page-bar";
@@ -42,6 +44,18 @@ export function AssignScreen() {
   const counts = queue.data?.counts;
   const countList = counts && [counts.all, counts.within48h, counts.week];
   useCrumb(view === "all" ? null : VIEWS.find((v) => v.id === view)?.label);
+
+  if (counts?.all === 0) {
+    return (
+      <>
+        <PageBar title="Unassigned jobs" subtitle="No confirmed job is waiting for a reelmaker" />
+        <EmptyState icon={CalendarCheck} title="Everything is assigned">
+          New jobs appear here as soon as Sales confirms them.
+        </EmptyState>
+        {!!queue.data?.awaiting_reply.length && <AwaitingReplyPanel rows={queue.data.awaiting_reply} />}
+      </>
+    );
+  }
 
   return (
     <>
