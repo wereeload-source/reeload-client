@@ -3,7 +3,7 @@
  * the screen, so uploads carry on while the person moves around the app, and waits out lost signal.
  */
 import { sourceKey } from "@/lib/upload/plan";
-import type { Prepared, PrepareInput } from "@/lib/upload/shrink";
+import type { ChoiceReason, Prepared, PrepareInput } from "@/lib/upload/shrink";
 import type { SavedCopy } from "@/lib/upload/store";
 import type { Progress, UploadKind } from "@/lib/uploader";
 
@@ -25,7 +25,7 @@ export interface QueueItem {
   sent: number;
   uploadId?: string;
   message?: string;
-  reason?: "hdr" | "unsupported";
+  reason?: ChoiceReason;
   force?: boolean;
 }
 
@@ -96,7 +96,7 @@ export function createUploadQueue(deps: QueueDeps) {
         else patch(item.key, { state: "choose", reason: out.reason });
       }
     } catch (error) {
-      if (!controller.signal.aborted) patch(item.key, { state: "choose", reason: "unsupported", message: deps.message(error) });
+      if (!controller.signal.aborted) patch(item.key, { state: "choose", reason: "failed", message: deps.message(error) });
     } finally {
       preparing = null;
       pump();
@@ -202,6 +202,11 @@ export function createUploadQueue(deps: QueueDeps) {
     sendOriginal(key: string) {
       if (find(key)?.state !== "choose") return;
       patch(key, { state: "waiting", smaller: false, reason: undefined, message: undefined });
+      pump();
+    },
+    shrinkAgain(key: string) {
+      if (find(key)?.reason !== "failed") return;
+      patch(key, { state: "queued", reason: undefined, message: undefined });
       pump();
     },
     shrinkAnyway(key: string) {

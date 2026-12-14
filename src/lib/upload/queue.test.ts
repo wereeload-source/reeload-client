@@ -71,6 +71,20 @@ describe("upload queue", () => {
     expect(sent).toEqual(["a.mov"]);
   });
 
+  it("shrinks again after being stopped part way, without sending the original", async () => {
+    const prepare = vi
+      .fn<QueueDeps["prepare"]>()
+      .mockResolvedValueOnce({ result: "choose", reason: "failed" })
+      .mockResolvedValueOnce({ result: "shrunk", file: file("small.mp4", 2) });
+    const { queue, sent, states } = setup({ prepare });
+    queue.add("j1", "raw", [file("a.mov")], true);
+    await flush();
+    expect(states()).toEqual(["choose"]);
+    queue.shrinkAgain(queue.snapshot()[0].key);
+    await flush();
+    expect(sent).toEqual(["small.mp4"]);
+  });
+
   it("picks up copies left on the phone, once", async () => {
     const restore = vi.fn(async () => [{ jobId: "j1", kind: "raw" as const, source: "900-IMG.MOV", file: file("IMG-small-ab.mp4", 3) }]);
     const { queue, sent } = setup({ restore });

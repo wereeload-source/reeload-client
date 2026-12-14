@@ -7,6 +7,7 @@ import { useShootUploads } from "@/hooks/reelmaker/shoot/use-shoot-uploads";
 import { fileSize } from "@/lib/format";
 import type { UploadRow } from "@/lib/types";
 import type { ItemState, QueueItem } from "@/lib/upload/queue";
+import type { ChoiceReason } from "@/lib/upload/shrink";
 import type { UploadKind } from "@/lib/uploader";
 
 const LOOK: Record<ItemState, { label: string; color: "accent" | "success" | "warning"; text: string }> = {
@@ -53,6 +54,12 @@ function Pair<T extends string>({
   );
 }
 
+const WHY: Record<ChoiceReason, string> = {
+  hdr: "This is an HDR video. Making it smaller can change its colours.",
+  unsupported: "This phone cannot make this video smaller.",
+  failed: "Making this video smaller stopped before it finished. Stay in the app and try again.",
+};
+
 function ItemCard({ item, queue }: { item: QueueItem; queue: ReturnType<typeof useShootUploads>["queue"] }) {
   const look = LOOK[item.state];
   const moving = item.state === "uploading" || item.state === "preparing";
@@ -79,12 +86,14 @@ function ItemCard({ item, queue }: { item: QueueItem; queue: ReturnType<typeof u
       {item.state === "choose" && (
         <>
           <div className="text-xs text-warn">
-            {item.reason === "hdr"
-              ? "This is an HDR video. Making it smaller can change its colours."
-              : "This phone cannot make this video smaller."}{" "}
-            The original uses about {fileSize(item.originalSize)} of data.
+            {WHY[item.reason ?? "unsupported"]} The original uses about {fileSize(item.originalSize)} of data.
           </div>
           <div className="flex flex-wrap gap-2">
+            {item.reason === "failed" && (
+              <Button size="sm" variant="outline" onPress={() => queue.shrinkAgain(item.key)}>
+                Try again
+              </Button>
+            )}
             {item.reason === "hdr" && (
               <Button size="sm" variant="outline" onPress={() => queue.shrinkAnyway(item.key)}>
                 Make smaller anyway

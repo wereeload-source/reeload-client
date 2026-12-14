@@ -9,8 +9,11 @@ const MEMORY_LIMIT = 700 * 1024 * 1024;
 export type Prepared =
   | { result: "shrunk"; file: File }
   | { result: "original" }
-  /** It cannot be shrunk safely: the reelmaker decides, so no data is spent without them knowing. */
-  | { result: "choose"; reason: "hdr" | "unsupported" };
+  /** Not shrunk: the reelmaker decides, so no data is spent without them knowing. */
+  | { result: "choose"; reason: ChoiceReason };
+
+/** "failed" is a shrink that stopped part way, often because the person left the app, and can be tried again. */
+export type ChoiceReason = "hdr" | "unsupported" | "failed";
 
 export interface PrepareInput {
   jobId: string;
@@ -110,6 +113,6 @@ export async function prepareVideo({ jobId, kind, file, force, onProgress, signa
     }
   } catch (error) {
     if (signal.aborted) throw error;
-    return { result: "choose", reason: "unsupported" };
+    return { result: "choose", reason: "failed" };
   }
 }
