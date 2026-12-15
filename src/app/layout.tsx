@@ -11,8 +11,8 @@ const italiana = Italiana({ variable: "--font-italiana", subsets: ["latin"], wei
 export const metadata: Metadata = {
   title: "Reeload",
   description: "Reel-shoot operations: sales, scheduling, check-in, uploads and payments.",
+  // Tab and home-screen icons are the files app/favicon.ico, app/icon.png and app/apple-icon.png: the logo's O.
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/logo.svg" },
   appleWebApp: { capable: true, title: "Reeload", statusBarStyle: "black" },
 };
 
