@@ -1,8 +1,8 @@
 "use client";
-import { Spinner } from "@heroui/react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
 import { SetPassword } from "@/components/auth/set-password";
+import { ReeloadLoader } from "@/components/shared/reeload-loader";
 import { useCurrentUser } from "@/hooks/auth/session/use-current-user";
 import { ClientApiError } from "@/lib/api/client";
 import { cleanPath } from "@/lib/links";
@@ -18,10 +18,11 @@ export function useMe(): Profile {
   return me;
 }
 
+/** The whole screen while the app starts or checks who is signed in: the Reeload logo with its O turning. */
 export function FullPageSpinner({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-bg" aria-busy="true">
-      <Spinner aria-label={label} />
+    <div className="grid min-h-dvh place-items-center bg-bg">
+      <ReeloadLoader height={40} label={label} />
     </div>
   );
 }

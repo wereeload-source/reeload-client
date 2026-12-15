@@ -1,16 +1,6 @@
-import { Skeleton } from "@heroui/react";
+import { PageLoader } from "@/components/shared/reeload-loader";
 
-/** Shown at once when moving between console pages, while the page's data loads. */
+/** Shown at once when moving between console pages, while the next page loads. */
 export default function Loading() {
-  return (
-    <div className="flex flex-col gap-4 p-6" role="status" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-8 w-56 rounded-lg" />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-20 rounded-lg" />
-        ))}
-      </div>
-      <Skeleton className="h-64 rounded-lg" />
-    </div>
-  );
+  return <PageLoader />;
 }

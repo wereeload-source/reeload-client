@@ -1,12 +1,6 @@
-import { Skeleton } from "@heroui/react";
+import { PageLoader } from "@/components/shared/reeload-loader";
 
-/** Shown at once when tapping between reelmaker screens, while the screen's data loads. */
+/** Shown at once when tapping between reelmaker screens, while the next screen loads. */
 export default function Loading() {
-  return (
-    <div className="flex flex-col gap-3 py-2" role="status" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-8 w-40 rounded-lg" />
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="h-24 rounded-2xl" />
-    </div>
-  );
+  return <PageLoader />;
 }
