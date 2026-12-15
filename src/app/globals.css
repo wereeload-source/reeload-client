@@ -141,6 +141,15 @@
   --font-brand: var(--font-italiana), Georgia, serif;
 }
 
+/*
+ * Always keep room for the scrollbar. Otherwise, on Windows, moving from a short page to one taller
+ * than the window adds a scrollbar, the page loses 15px of width and the header and content shift
+ * sideways, while the sidebar stays put. (Dialogs set the same value when they lock scrolling.)
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
