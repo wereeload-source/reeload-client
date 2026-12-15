@@ -1,6 +1,6 @@
 "use client";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { PageLoader } from "@/components/shared/reeload-loader";
 import type { NavGroup, NavKey } from "@/lib/nav";
 import type { Role } from "@/lib/types";
 import { CrumbsProvider } from "./breadcrumbs";
@@ -35,7 +35,7 @@ export function AppShell({
               className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-1 flex-col gap-5 px-8 pb-10 pt-7 max-md:px-4 max-md:pt-5"
             >
               {/* Pages read their query string (useSearchParams), which a static export needs inside Suspense. */}
-              <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+              <Suspense fallback={<PageLoader />}>{children}</Suspense>
             </main>
           </div>
         </div>

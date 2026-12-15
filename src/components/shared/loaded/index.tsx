@@ -1,11 +1,11 @@
 "use client";
 import { Alert, Button } from "@heroui/react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { PageSkeleton } from "@/components/shared/page-skeleton";
+import { PageLoader } from "@/components/shared/reeload-loader";
 import { formatErrorMessage, isMissing } from "@/lib/errors";
 
 /**
- * Shows a query's data once it has loaded: a skeleton while it loads, a "not found" for a record that
+ * Shows a query's data once it has loaded: the Reeload loader (or the given skeleton) while it loads, a "not found" for a record that
  * does not exist (or is not this person's), and an error with Try again otherwise.
  */
 export function Loaded<T>({
@@ -37,6 +37,6 @@ export function Loaded<T>({
       </Alert>
     );
   }
-  if (data === undefined) return <>{skeleton ?? <PageSkeleton />}</>;
+  if (data === undefined) return <>{skeleton ?? <PageLoader />}</>;
   return <>{children(data)}</>;
 }

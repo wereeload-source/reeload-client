@@ -3,6 +3,7 @@ import { Card } from "@heroui/react";
 import { MHeader, MMain } from "@/components/reelmaker/header";
 import { Cell, DataTable, Row } from "@/components/shared/data-table";
 import { Loaded } from "@/components/shared/loaded";
+import { PanelSkeleton } from "@/components/shared/page-skeleton";
 import { useHours } from "@/hooks/ops/team/use-hours";
 import { useMyShoots } from "@/hooks/reelmaker/home/use-my-shoots";
 import { day, hours as hoursLabel, istDate } from "@/lib/format";
@@ -21,7 +22,7 @@ export function ReelmakerHoursScreen() {
     <>
       <MHeader title="My hours" subtitle={MONTH_NAME} back="/m" />
       <MMain>
-        <Loaded query={hours}>
+        <Loaded query={hours} skeleton={<PanelSkeleton height="h-24" />}>
           {({ items }) => {
             const h = items[0];
             return (
@@ -35,7 +36,7 @@ export function ReelmakerHoursScreen() {
             );
           }}
         </Loaded>
-        <Loaded query={past}>
+        <Loaded query={past} skeleton={<PanelSkeleton height="h-40" />}>
           {(all) => {
             const done = acceptedInMonth(all, month);
             return (
